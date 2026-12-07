@@ -10,5 +10,6 @@ public class PaginasConfig implements WebMvcConfigurer {
     @Override
     public void addViewControllers(ViewControllerRegistry registry) {
         registry.addViewController("/profissionais.html").setViewName("profissionais");
+        registry.addViewController("/consultas.html").setViewName("consultas");
     }
 }
