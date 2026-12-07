@@ -92,3 +92,11 @@ Prontuário unificado do paciente contendo seletor de pacientes, perfil completo
 ![Prontuário e Histórico](screenshots/historico_medico.png)
 
 ---
+
+## Parte 3 - Buscas, histórico e fluxo de emergências
+
+A interface também possui páginas para acompanhar a fila de emergências (`/emergencias.html`) e gerenciar procedimentos cirúrgicos (`/procedimentos.html`). As páginas utilizam as APIs já existentes (`/emergencias` e `/procedimentos`), preservando as validações de agenda dos serviços.
+
+Os filtros reutilizáveis de consultas estão em `util/ConsultaFiltros.java`, com `Predicate` para paciente, profissional, situação e data e `Comparator` para ordenar pelas consultas mais recentes. Os testes unitários correspondentes estão em `ConsultaFiltrosTest` e `FilaEmergenciaTest`.
+
+Para executar os testes, utilize Java 25 e rode `mvnw.cmd test` no Windows.

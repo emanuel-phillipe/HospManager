@@ -23,6 +23,7 @@ import com.praticamodular.HospManager.model.*;
 import com.praticamodular.HospManager.model.enums.StatusConsulta;
 import com.praticamodular.HospManager.model.enums.TipoRegistro;
 import com.praticamodular.HospManager.repository.*;
+import com.praticamodular.HospManager.util.ConsultaFiltros;
 
 @Service
 public class ConsultaService {
@@ -150,8 +151,8 @@ public class ConsultaService {
     }
 
     public List<ConsultaResponse> listarPorPaciente(String pacienteId) {
-        return consultas.findByPacienteIdOrderByDataDescHorarioDesc(pacienteId).stream()
-                .map(mapper::resposta).toList();
+        return ConsultaFiltros.aplicar(consultas.findByPacienteIdOrderByDataDescHorarioDesc(pacienteId),
+                pacienteId, null, null, null).stream().map(mapper::resposta).toList();
     }
 
     private ConsultaResponse alterar(String id, Consumer<Consulta> acao) {

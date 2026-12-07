@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.Objects;
+import java.util.Comparator;
 
 /**
  * Fila de emergência organizada por prioridade e, dentro dela, por ordem de chegada.
@@ -20,6 +21,9 @@ import java.util.Objects;
 public class FilaEmergencia {
 
     private final List<AtendimentoEmergencia> atendimentos = new ArrayList<>();
+
+    /** Maior prioridade primeiro; em caso de empate, respeita a ordem de chegada. */
+    public static final Comparator<AtendimentoEmergencia> ORDEM_FILA = Comparator.naturalOrder();
 
     public void registrar(AtendimentoEmergencia atendimento) {
         if (atendimento == null) throw new RegraNegocioException("Atendimento é obrigatório");
@@ -79,7 +83,7 @@ public class FilaEmergencia {
     private List<AtendimentoEmergencia> filtrar(StatusEmergencia status) {
         return atendimentos.stream()
                 .filter(a -> a.getStatus() == status)
-                .sorted() // compareTo: prioridade desc, chegada asc
+                .sorted(ORDEM_FILA) // prioridade desc, chegada asc
                 .toList();
     }
 }

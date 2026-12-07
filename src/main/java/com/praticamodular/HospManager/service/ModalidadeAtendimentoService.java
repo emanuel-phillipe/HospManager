@@ -1,7 +1,6 @@
 package com.praticamodular.HospManager.service;
 
 import java.time.LocalDateTime;
-import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -107,14 +106,16 @@ public class ModalidadeAtendimentoService {
     }
 
     public List<AtendimentoResumoResponse> listarEmergencias() {
-        return emergencias.findAll().stream().sorted().map(AtendimentoResumoResponse::de).toList();
+        return emergencias.findAll().stream().sorted(FilaEmergencia.ORDEM_FILA)
+                .map(AtendimentoResumoResponse::de).toList();
     }
     public AtendimentoResumoResponse buscarEmergencia(String id) { return AtendimentoResumoResponse.de(emergencia(id)); }
 
     public AtendimentoResumoResponse chamarProximo(String profissionalId) {
         return agenda.executar(() -> {
             AtendimentoEmergencia e = emergencias.findAll().stream().filter(AtendimentoEmergencia::estaAguardando)
-                    .min(Comparator.naturalOrder()).orElseThrow(() -> new RecursoNaoEncontradoException("Fila de emergência vazia"));
+                    .min(FilaEmergencia.ORDEM_FILA)
+                    .orElseThrow(() -> new RecursoNaoEncontradoException("Fila de emergência vazia"));
             ProfissionalSaude profissional = profissional(profissionalId);
             agenda.carregar(profissional);
             LocalDateTime agora = LocalDateTime.now();
