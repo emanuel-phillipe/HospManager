@@ -15,12 +15,15 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
+import com.praticamodular.HospManager.dto.ConsultaRequest;
 import com.praticamodular.HospManager.exception.AtendimentoIndisponivelException;
 import com.praticamodular.HospManager.exception.ProfissionalIncompativelException;
 import com.praticamodular.HospManager.exception.RegraNegocioException;
+import com.praticamodular.HospManager.mapper.ConsultaMapper;
 import com.praticamodular.HospManager.model.*;
 import com.praticamodular.HospManager.model.enums.Especialidade;
 import com.praticamodular.HospManager.model.enums.TipoCirurgia;
+import com.praticamodular.HospManager.model.enums.TipoConsulta;
 import com.praticamodular.HospManager.repository.*;
 import com.praticamodular.HospManager.service.AgendaService;
 
@@ -136,6 +139,26 @@ class AgendaCompatibilidadeTest {
         consulta.definirMedico(disponivelNaSegunda(new MedicoEspecialista(Especialidade.ORTOPEDIA)));
 
         assertThrows(ProfissionalIncompativelException.class, consulta::validarCondicoes);
+    }
+
+    @Test
+    void recusaEspecialidadePedidaEmConsultaDeRotina() {
+        ConsultaRequest pedido = new ConsultaRequest(TipoConsulta.ROTINA, "p1", "m1", SEGUNDA, DEZ_HORAS,
+                "Dor no peito", Especialidade.CARDIOLOGIA);
+
+        assertThrows(ProfissionalIncompativelException.class, () -> new ConsultaMapper().nova(pedido));
+    }
+
+    @Test
+    void recusaCirurgiaoNaoHabilitado() {
+        Paciente paciente = new Paciente();
+        paciente.setId("p1");
+        Cirurgiao inativo = disponivelNaSegunda(new Cirurgiao());
+        inativo.setAtivo(false);
+
+        assertThrows(ProfissionalIncompativelException.class, () -> new ProcedimentoCirurgico("cir1", paciente,
+                SEGUNDA, DEZ_HORAS, null, inativo, "Apendicectomia", TipoCirurgia.ELETIVA, null,
+                "Sala 1", LocalTime.of(12, 0)));
     }
 
     @Test

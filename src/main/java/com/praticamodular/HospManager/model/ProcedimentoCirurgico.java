@@ -1,6 +1,7 @@
 package com.praticamodular.HospManager.model;
 
 import com.praticamodular.HospManager.exception.AtendimentoIndisponivelException;
+import com.praticamodular.HospManager.exception.ProfissionalIncompativelException;
 import com.praticamodular.HospManager.exception.RegraNegocioException;
 import com.praticamodular.HospManager.exception.TransicaoInvalidaException;
 import com.praticamodular.HospManager.model.enums.TipoCirurgia;
@@ -143,7 +144,10 @@ public class ProcedimentoCirurgico extends Atendimento {
 
     private void validarDadosObrigatorios() {
         if (pacienteId == null || pacienteId.isBlank()) throw new RegraNegocioException("Paciente é obrigatório");
-        if (cirurgiao == null || !cirurgiao.isAtivo()) throw new RegraNegocioException("Cirurgião é obrigatório");
+        if (cirurgiao == null) throw new RegraNegocioException("Cirurgião é obrigatório");
+        if (!cirurgiao.estaHabilitado()) {
+            throw new ProfissionalIncompativelException("Cirurgião não habilitado: é preciso estar ativo e ter CIRURGIA_GERAL");
+        }
         if (tipoCirurgia == null) throw new RegraNegocioException("Tipo de cirurgia é obrigatório");
         if (estaVazio(descricao)) throw new RegraNegocioException("Descrição é obrigatória");
         if (data == null || horario == null) throw new RegraNegocioException("Data/horário são obrigatórios");
