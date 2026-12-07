@@ -1,7 +1,9 @@
 package com.praticamodular.HospManager;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -17,6 +19,7 @@ import com.praticamodular.HospManager.exception.AtendimentoIndisponivelException
 import com.praticamodular.HospManager.exception.ProfissionalIncompativelException;
 import com.praticamodular.HospManager.model.*;
 import com.praticamodular.HospManager.model.enums.Especialidade;
+import com.praticamodular.HospManager.model.enums.TipoCirurgia;
 import com.praticamodular.HospManager.repository.*;
 import com.praticamodular.HospManager.service.AgendaService;
 
@@ -61,6 +64,50 @@ class AgendaCompatibilidadeTest {
 
         assertThrows(AtendimentoIndisponivelException.class,
                 () -> agenda.validarPaciente("p1", SEGUNDA, DEZ_HORAS, null));
+    }
+
+    @Test
+    void recusaIntervaloSobrepostoEAceitaHorarioSeguinte() {
+        ProfissionalSaude medico = disponivelNaSegunda(new MedicoClinicoGeral());
+        medico.registrarAtendimento(rotina("ocupado", DEZ_HORAS));
+
+        assertTrue(medico.possuiConflito(SEGUNDA, LocalTime.of(10, 15)));
+        assertTrue(medico.possuiConflito(SEGUNDA, LocalTime.of(9, 45)));
+        assertFalse(medico.possuiConflito(SEGUNDA, LocalTime.of(10, 30)));
+        assertFalse(medico.possuiConflito(SEGUNDA, LocalTime.of(9, 30)));
+    }
+
+    @Test
+    void atendimentoCanceladoLiberaHorario() {
+        ProfissionalSaude medico = disponivelNaSegunda(new MedicoClinicoGeral());
+        Consulta cancelada = rotina("cancelada", DEZ_HORAS);
+        cancelada.cancelar();
+        medico.registrarAtendimento(cancelada);
+
+        assertFalse(medico.possuiConflito(SEGUNDA, DEZ_HORAS));
+    }
+
+    @Test
+    void recusaConsultaQueTerminaDepoisDoExpediente() {
+        Consulta consulta = rotina("c1", LocalTime.of(17, 45));
+        consulta.definirMedico(disponivelNaSegunda(new MedicoClinicoGeral()));
+
+        assertThrows(AtendimentoIndisponivelException.class, consulta::validarCondicoes);
+    }
+
+    @Test
+    void recusaConflitoDoPacienteComCirurgia() {
+        Paciente paciente = new Paciente();
+        paciente.setId("p1");
+        Cirurgiao cirurgiao = disponivelNaSegunda(new Cirurgiao());
+        ProcedimentoRepository procedimentos = mock(ProcedimentoRepository.class);
+        when(procedimentos.findByPacienteId("p1")).thenReturn(List.of(new ProcedimentoCirurgico("cir1", paciente,
+                SEGUNDA, DEZ_HORAS, null, cirurgiao, "Apendicectomia", TipoCirurgia.ELETIVA, null)));
+        AgendaService agenda = new AgendaService(mock(ConsultaRepository.class), procedimentos,
+                mock(EmergenciaRepository.class));
+
+        assertThrows(AtendimentoIndisponivelException.class,
+                () -> agenda.validarPaciente("p1", SEGUNDA, LocalTime.of(10, 15), null));
     }
 
     @Test

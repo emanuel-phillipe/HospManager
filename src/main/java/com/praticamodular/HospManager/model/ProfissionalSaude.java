@@ -2,7 +2,6 @@ package com.praticamodular.HospManager.model;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
-import java.util.Objects;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -85,6 +84,12 @@ public abstract class ProfissionalSaude extends Pessoa {
         return disponibilidades != null && disponibilidades.stream().anyMatch(d -> d.cobre(data, horario));
     }
 
+    /** O atendimento inteiro precisa caber no expediente, não apenas o horário de início. */
+    public boolean estaDisponivel(LocalDate data, LocalTime horario, int duracaoMinutos) {
+        return disponibilidades != null
+                && disponibilidades.stream().anyMatch(d -> d.cobre(data, horario, duracaoMinutos));
+    }
+
     @Transient
     private final List<Atendimento> atendimentos = new ArrayList<>();
 
@@ -112,17 +117,7 @@ public abstract class ProfissionalSaude extends Pessoa {
     }
 
     public boolean possuiConflito(LocalDate data, LocalTime horario, String ignorarId) {
-        return atendimentos.stream().filter(a -> ignorarId == null || !ignorarId.equals(a.getId())).anyMatch(a -> {
-            boolean ativo = switch (a) {
-                case Consulta c -> !c.getStatus().isFinal();
-                case ProcedimentoCirurgico p -> !p.getStatus().isFinal();
-                case AtendimentoEmergencia e -> !e.getStatus().isFinal();
-                default -> true;
-            };
-            return ativo && ((a instanceof AtendimentoEmergencia e
-                    && e.getStatus() == com.praticamodular.HospManager.model.enums.StatusEmergencia.EM_ATENDIMENTO)
-                    || (Objects.equals(a.getData(), data) && a.getHorario() != null && horario != null
-                    && a.getHorario().withSecond(0).withNano(0).equals(horario.withSecond(0).withNano(0))));
-        });
+        return atendimentos.stream().filter(a -> ignorarId == null || !ignorarId.equals(a.getId()))
+                .anyMatch(a -> a.ocupa(data, horario, Atendimento.DURACAO_PADRAO_MINUTOS));
     }
 }

@@ -107,7 +107,7 @@ public class ProcedimentoCirurgico extends Atendimento {
     @Override
     public void validarCondicoes() {
         validarDadosObrigatorios();
-        if (tipoCirurgia != TipoCirurgia.EMERGENCIAL && !cirurgiao.estaDisponivel(data, horario)) {
+        if (tipoCirurgia != TipoCirurgia.EMERGENCIAL && !cirurgiao.estaDisponivel(data, horario, getDuracaoMinutos())) {
             throw new AtendimentoIndisponivelException("Cirurgião indisponível em " + data + " " + horario);
         }
         if (cirurgiao.possuiConflito(data, horario, id)) {

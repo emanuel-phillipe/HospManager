@@ -9,7 +9,6 @@ import java.util.function.Supplier;
 import org.springframework.stereotype.Service;
 import com.praticamodular.HospManager.exception.AtendimentoIndisponivelException;
 import com.praticamodular.HospManager.model.*;
-import com.praticamodular.HospManager.model.enums.*;
 import com.praticamodular.HospManager.repository.*;
 
 /** Coordena as alterações de agenda nesta instância e consulta todas as modalidades persistidas. */
@@ -50,21 +49,7 @@ public class AgendaService {
 
     public void validarPaciente(String pacienteId, LocalDate data, LocalTime horario, String ignorarId) {
         boolean conflito = porPaciente(pacienteId).stream().filter(a -> !Objects.equals(a.getId(), ignorarId))
-                .anyMatch(a -> ativo(a) && ((a instanceof AtendimentoEmergencia e && e.getStatus() == StatusEmergencia.EM_ATENDIMENTO)
-                        || (Objects.equals(a.getData(), data) && mesmoMinuto(a.getHorario(), horario))));
+                .anyMatch(a -> a.ocupa(data, horario, Atendimento.DURACAO_PADRAO_MINUTOS));
         if (conflito) throw new AtendimentoIndisponivelException("Paciente já possui atendimento neste horário");
-    }
-
-    private boolean mesmoMinuto(LocalTime a, LocalTime b) {
-        return a != null && b != null && a.withSecond(0).withNano(0).equals(b.withSecond(0).withNano(0));
-    }
-
-    private boolean ativo(Atendimento a) {
-        return switch (a) {
-            case Consulta c -> !c.getStatus().isFinal();
-            case ProcedimentoCirurgico p -> !p.getStatus().isFinal();
-            case AtendimentoEmergencia e -> !e.getStatus().isFinal();
-            default -> false;
-        };
     }
 }

@@ -65,20 +65,9 @@ public abstract class Consulta extends Atendimento {
         if (medico.possuiConflito(data, horario, id)) {
             throw new AtendimentoIndisponivelException("Médico já possui atendimento neste horário");
         }
-        if (!medicoDisponivel(medico)) {
+        if (!medico.estaDisponivel(data, horario, getDuracaoMinutos())) {
             throw new AtendimentoIndisponivelException("Médico não está disponível nesse dia e horário");
         }
-    }
-
-    private boolean medicoDisponivel(ProfissionalSaude medico) {
-        if (medico.getDisponibilidades() == null) {
-            return false;
-        }
-        return medico.getDisponibilidades().stream().anyMatch(d ->
-                d.getDiaSemana() == data.getDayOfWeek()
-                && d.getHoraInicio() != null && d.getHoraFim() != null
-                && !horario.isBefore(d.getHoraInicio())
-                && horario.isBefore(d.getHoraFim()));
     }
 
     public String getMotivo() { return motivo; }

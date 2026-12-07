@@ -2,6 +2,7 @@ package com.praticamodular.HospManager.model;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.temporal.ChronoUnit;
 import org.springframework.data.annotation.Id;
 import com.praticamodular.HospManager.exception.RegraNegocioException;
 
@@ -28,6 +29,32 @@ public abstract class Atendimento {
             case AtendimentoEmergencia e -> e.getStatus() == com.praticamodular.HospManager.model.enums.StatusEmergencia.EM_ATENDIMENTO;
             default -> false;
         };
+    }
+
+    public static final int DURACAO_PADRAO_MINUTOS = 30;
+
+    public int getDuracaoMinutos() { return DURACAO_PADRAO_MINUTOS; }
+
+    /**
+     * Regra única de sobreposição de agenda, válida para todas as modalidades.
+     * Atendimentos encerrados não ocupam agenda; emergência em curso não tem fim previsto e ocupa qualquer horário.
+     * Intervalos que apenas se encostam (10:00-10:30 e 10:30-11:00) não conflitam.
+     */
+    public boolean ocupa(LocalDate outraData, LocalTime outroHorario, int duracaoMinutos) {
+        boolean encerrado = switch (this) {
+            case Consulta c -> c.getStatus().isFinal();
+            case ProcedimentoCirurgico p -> p.getStatus().isFinal();
+            case AtendimentoEmergencia e -> e.getStatus().isFinal();
+            default -> false;
+        };
+        if (encerrado) return false;
+        if (this instanceof AtendimentoEmergencia && estaEmAndamento()) return true;
+        if (data == null || horario == null || outraData == null || outroHorario == null) return false;
+
+        LocalDateTime inicio = LocalDateTime.of(data, horario).truncatedTo(ChronoUnit.MINUTES);
+        LocalDateTime outroInicio = LocalDateTime.of(outraData, outroHorario).truncatedTo(ChronoUnit.MINUTES);
+        return inicio.isBefore(outroInicio.plusMinutes(duracaoMinutos))
+                && outroInicio.isBefore(inicio.plusMinutes(getDuracaoMinutos()));
     }
 
     protected void exigirDataHoraFutura() {

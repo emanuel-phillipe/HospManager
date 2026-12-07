@@ -117,8 +117,7 @@ public class ModalidadeAtendimentoService {
                     .min(Comparator.naturalOrder()).orElseThrow(() -> new RecursoNaoEncontradoException("Fila de emergência vazia"));
             ProfissionalSaude profissional = profissional(profissionalId);
             agenda.carregar(profissional);
-            LocalDateTime agora = LocalDateTime.now();
-            agenda.validarPaciente(e.getPacienteId(), agora.toLocalDate(), agora.toLocalTime(), e.getId());
+            // Na emergência só bloqueia atendimento em curso: horário marcado não impede socorrer o paciente.
             agenda.validarPacienteEmAtendimento(e.getPacienteId(), e.getId());
             e.iniciarAtendimento(profissional);
             return AtendimentoResumoResponse.de(emergencias.save(e));
