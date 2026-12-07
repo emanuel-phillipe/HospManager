@@ -1,14 +1,17 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>HospManager - Controle de Internações</title>
+
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
     <script>
         tailwind.config = {
             theme: {
@@ -19,14 +22,11 @@
                 }
             }
         }
-        function openModal(id) {
-            document.getElementById(id).classList.remove('hidden');
-        }
-        function closeModal(id) {
-            document.getElementById(id).classList.add('hidden');
-        }
     </script>
+
+    <script src="/js/internacoes.js" defer></script>
 </head>
+
 <body class="bg-slate-50 text-slate-800 font-sans antialiased">
     <div class="flex h-screen overflow-hidden">
 
@@ -126,9 +126,9 @@
                         Gestão de Leitos & Altas
                     </span>
                 </div>
-                
+
                 <div class="flex items-center space-x-3">
-                    <button onclick="openModal('admissionModal')" class="inline-flex items-center space-x-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-4 py-2 rounded-lg shadow-sm transition">
+                    <button id="btnNovaInternacao" class="inline-flex items-center space-x-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-4 py-2 rounded-lg shadow-sm transition">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
                         <span>Admitir Nova Internação</span>
                     </button>
@@ -142,22 +142,25 @@
                 <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
                     <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
                         <span class="text-xs font-semibold text-slate-500 uppercase">Internações Ativas</span>
-                        <div class="text-2xl font-black text-slate-800 mt-1">24</div>
+                        <div id="totalAtivas" class="text-2xl font-black text-slate-800 mt-1">--</div>
                         <span class="text-xs text-blue-600 font-medium">Pacientes sob cuidado</span>
                     </div>
+
                     <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
                         <span class="text-xs font-semibold text-slate-500 uppercase">Altas Previstas Hoje</span>
-                        <div class="text-2xl font-black text-amber-600 mt-1">3</div>
+                        <div id="totalAltasHoje" class="text-2xl font-black text-amber-600 mt-1">--</div>
                         <span class="text-xs text-slate-500 font-medium">Aguardando parecer final</span>
                     </div>
+
                     <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
                         <span class="text-xs font-semibold text-slate-500 uppercase">Leitos Vagos Disponíveis</span>
-                        <div class="text-2xl font-black text-emerald-600 mt-1">8</div>
-                        <span class="text-xs text-slate-500 font-medium">Capacidade total: 32</span>
+                        <div id="totalVagas" class="text-2xl font-black text-emerald-600 mt-1">--</div>
+                        <span id="capacidadeTotal" class="text-xs text-slate-500 font-medium">Capacidade total: --</span>
                     </div>
+
                     <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
                         <span class="text-xs font-semibold text-slate-500 uppercase">Permanência Média</span>
-                        <div class="text-2xl font-black text-slate-800 mt-1">4.2 dias</div>
+                        <div id="permanenciaMedia" class="text-2xl font-black text-slate-800 mt-1">-- dias</div>
                         <span class="text-xs text-emerald-600 font-medium">Giro eficiente de leitos</span>
                     </div>
                 </div>
@@ -169,11 +172,12 @@
                             <h2 class="text-base font-bold text-slate-800">Relação de Internações Hospitalares</h2>
                             <p class="text-xs text-slate-500">Pacientes internados, quartos associados, previsão e registro de alta</p>
                         </div>
+
                         <div class="flex items-center space-x-2">
                             <span class="text-xs font-semibold text-slate-500 uppercase">Filtro:</span>
-                            <button class="px-3 py-1 bg-blue-600 text-white text-xs font-semibold rounded-lg">Todas</button>
-                            <button class="px-3 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium rounded-lg">Ativas</button>
-                            <button class="px-3 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium rounded-lg">Com Alta Concedida</button>
+                            <button data-filtro="" class="px-3 py-1 bg-blue-600 text-white text-xs font-semibold rounded-lg">Todas</button>
+                            <button data-filtro="ATIVA" class="px-3 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium rounded-lg">Ativas</button>
+                            <button data-filtro="ENCERRADA" class="px-3 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium rounded-lg">Com Alta Concedida</button>
                         </div>
                     </div>
 
@@ -191,121 +195,11 @@
                                     <th class="px-4 py-3 text-right">Ações</th>
                                 </tr>
                             </thead>
-                            <tbody class="divide-y divide-slate-100">
-                                <!-- Internação 1: Ativa -->
-                                <tr class="hover:bg-slate-50 transition">
-                                    <td class="px-4 py-3.5">
-                                        <div class="font-bold text-indigo-700">#INT-809</div>
-                                        <div class="text-[11px] text-slate-600 font-medium">02/10/2026</div>
-                                    </td>
-                                    <td class="px-4 py-3.5">
-                                        <div class="font-bold text-slate-900">Carlos Alberto da Silva</div>
-                                        <div class="text-[11px] text-slate-400">CPF: 123.456.789-00</div>
-                                    </td>
-                                    <td class="px-4 py-3.5">
-                                        <div class="font-semibold text-slate-800">Quarto 104</div>
-                                        <div class="text-[11px] text-slate-500">1º Andar • Enfermaria</div>
-                                    </td>
-                                    <td class="px-4 py-3.5">
-                                        <div class="font-medium text-slate-800">Dr. Emanuel Phillipe</div>
-                                        <div class="text-[11px] text-blue-600 font-medium">Cardiologia</div>
-                                    </td>
-                                    <td class="px-4 py-3.5">
-                                        <div class="text-slate-800 font-medium">Prevista: 08/10/2026</div>
-                                        <div class="text-amber-600 font-semibold text-[11px]">Efetiva: Em internação</div>
-                                    </td>
-                                    <td class="px-4 py-3.5">
-                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800">
-                                            Internação Ativa
-                                        </span>
-                                    </td>
-                                    <td class="px-4 py-3.5 text-[11px] text-slate-500 max-w-xs truncate" title="Monitoramento pós-angioplastia estável. Medicação contínua.">
-                                        Monitoramento pós-angioplastia estável...
-                                    </td>
-                                    <td class="px-4 py-3.5 text-right space-x-1 whitespace-nowrap">
-                                        <button onclick="openModal('dischargeModal')" class="inline-flex items-center px-2 py-1 rounded bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-semibold transition">
-                                            Alta
-                                        </button>
-                                        <a href="historico-medico.html" class="inline-flex items-center px-2 py-1 rounded bg-blue-50 text-blue-700 hover:bg-blue-100 text-[11px] font-semibold transition">
-                                            Prontuário
-                                        </a>
-                                    </td>
-                                </tr>
 
-                                <!-- Internação 2: Ativa com alta prevista hoje -->
-                                <tr class="hover:bg-slate-50 transition">
-                                    <td class="px-4 py-3.5">
-                                        <div class="font-bold text-indigo-700">#INT-807</div>
-                                        <div class="text-[11px] text-slate-600 font-medium">28/09/2026</div>
-                                    </td>
-                                    <td class="px-4 py-3.5">
-                                        <div class="font-bold text-slate-900">Francisca Ribeiro Torres</div>
-                                        <div class="text-[11px] text-slate-400">CPF: 512.980.334-11</div>
-                                    </td>
-                                    <td class="px-4 py-3.5">
-                                        <div class="font-semibold text-slate-800">Quarto 202</div>
-                                        <div class="text-[11px] text-slate-500">2º Andar • Apartamento</div>
-                                    </td>
-                                    <td class="px-4 py-3.5">
-                                        <div class="font-medium text-slate-800">Dr. Gabriel Mota</div>
-                                        <div class="text-[11px] text-emerald-600 font-medium">Ortopedia</div>
-                                    </td>
-                                    <td class="px-4 py-3.5">
-                                        <div class="text-slate-800 font-medium">Prevista: 06/10/2026 (Hoje)</div>
-                                        <div class="text-amber-600 font-semibold text-[11px]">Efetiva: Em internação</div>
-                                    </td>
-                                    <td class="px-4 py-3.5">
-                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800">
-                                            Alta Prevista Hoje
-                                        </span>
-                                    </td>
-                                    <td class="px-4 py-3.5 text-[11px] text-slate-500 max-w-xs truncate" title="Recuperação de artroscopia satisfatória. Movimento preservado.">
-                                        Recuperação de artroscopia satisfatória...
-                                    </td>
-                                    <td class="px-4 py-3.5 text-right space-x-1 whitespace-nowrap">
-                                        <button onclick="openModal('dischargeModal')" class="inline-flex items-center px-2 py-1 rounded bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-semibold transition">
-                                            Alta
-                                        </button>
-                                        <a href="historico-medico.html" class="inline-flex items-center px-2 py-1 rounded bg-blue-50 text-blue-700 hover:bg-blue-100 text-[11px] font-semibold transition">
-                                            Prontuário
-                                        </a>
-                                    </td>
-                                </tr>
-
-                                <!-- Internação 3: Alta já efetivada -->
-                                <tr class="hover:bg-slate-50 transition bg-slate-50/40">
-                                    <td class="px-4 py-3.5">
-                                        <div class="font-bold text-slate-500">#INT-801</div>
-                                        <div class="text-[11px] text-slate-500">20/09/2026</div>
-                                    </td>
-                                    <td class="px-4 py-3.5">
-                                        <div class="font-bold text-slate-800">Marcos Aurélio Gomes</div>
-                                        <div class="text-[11px] text-slate-400">CPF: 903.112.554-76</div>
-                                    </td>
-                                    <td class="px-4 py-3.5">
-                                        <div class="font-semibold text-slate-600">Quarto 102</div>
-                                        <div class="text-[11px] text-slate-400">1º Andar • Enfermaria</div>
-                                    </td>
-                                    <td class="px-4 py-3.5">
-                                        <div class="font-medium text-slate-700">Dr. Luiz Rithiely</div>
-                                        <div class="text-[11px] text-slate-500">Clínica Médica</div>
-                                    </td>
-                                    <td class="px-4 py-3.5">
-                                        <div class="text-[11px] text-slate-500">Prevista: 25/09/2026</div>
-                                        <div class="text-emerald-700 font-bold text-[11px]">Alta: 25/09/2026</div>
-                                    </td>
-                                    <td class="px-4 py-3.5">
-                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-200 text-slate-700">
-                                            Alta Hospitalar
-                                        </span>
-                                    </td>
-                                    <td class="px-4 py-3.5 text-[11px] text-slate-500 max-w-xs truncate" title="Paciente liberado clinicamente curado. Receita entregue.">
-                                        Paciente liberado clinicamente curado...
-                                    </td>
-                                    <td class="px-4 py-3.5 text-right whitespace-nowrap">
-                                        <a href="historico-medico.html" class="inline-flex items-center px-2 py-1 rounded bg-slate-100 text-slate-700 hover:bg-slate-200 text-[11px] font-semibold transition">
-                                            Histórico
-                                        </a>
+                            <tbody id="tabelaInternacoes" class="divide-y divide-slate-100">
+                                <tr>
+                                    <td colspan="8" class="px-4 py-6 text-center text-slate-500">
+                                        Carregando internações...
                                     </td>
                                 </tr>
                             </tbody>
@@ -317,104 +211,100 @@
         </div>
     </div>
 
-    <!-- Modal: Admitir Nova Internação (UML Internacao) -->
+    <!-- Modal: Admitir Nova Internação -->
     <div id="admissionModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
         <div class="bg-white rounded-2xl shadow-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto border border-slate-200">
+
             <div class="p-6 border-b border-slate-200 flex items-center justify-between sticky top-0 bg-white z-10">
                 <div>
                     <h3 class="text-lg font-bold text-slate-900">Admissão de Paciente / Nova Internação</h3>
                     <p class="text-xs text-slate-500">Associação com quarto com vaga disponível e médico responsável</p>
                 </div>
-                <button onclick="closeModal('admissionModal')" class="text-slate-400 hover:text-slate-600">
+
+                <button data-fechar="admissionModal" class="text-slate-400 hover:text-slate-600">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                 </button>
             </div>
 
-            <form class="p-6 space-y-4" onsubmit="event.preventDefault(); closeModal('admissionModal'); alert('Internação admitida com sucesso!');">
+            <form id="formAdmissao" class="p-6 space-y-4">
+
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Paciente *</label>
-                    <select required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white">
+                    <label for="pacienteId" class="block text-xs font-semibold text-slate-700 mb-1">Paciente *</label>
+                    <select id="pacienteId" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white">
                         <option value="">Selecione o paciente...</option>
-                        <option value="1">Carlos Alberto da Silva (CPF: 123.456.789-00)</option>
-                        <option value="2">Ana Clara Souza (CPF: 382.912.440-15)</option>
-                        <option value="3">Roberto Carlos Dias (CPF: 119.452.887-20)</option>
-                        <option value="4">Mariana Lima Ferreira (CPF: 820.194.225-83)</option>
-                        <option value="5">Lucas Vinicius Santos (CPF: 712.339.401-92)</option>
                     </select>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Profissional Responsável (Médico Assistente) *</label>
-                    <select required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white">
+                    <label for="profissionalId" class="block text-xs font-semibold text-slate-700 mb-1">Profissional Responsável (Médico Assistente) *</label>
+                    <select id="profissionalId" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white">
                         <option value="">Selecione o médico...</option>
-                        <option value="1">Dr. Emanuel Phillipe - Cardiologia</option>
-                        <option value="2">Dra. Maria Fernanda - Neurologia</option>
-                        <option value="3">Dr. Gabriel Mota - Ortopedia</option>
-                        <option value="4">Dr. Gabriel Vinícius - Pediatria</option>
-                        <option value="5">Dr. Luiz Rithiely - Clínica Médica</option>
                     </select>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Quarto com Vaga Disponível *</label>
-                    <select required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white">
+                    <label for="quartoId" class="block text-xs font-semibold text-slate-700 mb-1">Quarto com Vaga Disponível *</label>
+                    <select id="quartoId" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white">
                         <option value="">Selecione o quarto com vaga...</option>
-                        <option value="101">Quarto 101 - 1º Andar (1 de 2 leitos ocupados • 1 vaga livre)</option>
-                        <option value="102">Quarto 102 - 1º Andar (0 de 2 leitos ocupados • 2 vagas livres)</option>
-                        <option value="201">Quarto 201 - 2º Andar (0 de 1 leito ocupado • 1 vaga livre)</option>
-                        <option value="301">Quarto 301 UTI - 3º Andar (3 de 4 leitos ocupados • 1 vaga livre)</option>
                     </select>
                     <p class="text-[11px] text-blue-600 mt-1">Regra: Quartos que atingiram a capacidade máxima não são listados para nova admissão.</p>
                 </div>
 
                 <div class="grid grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Data de Entrada (dataEntrada) *</label>
-                        <input type="date" required value="2026-10-06" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                        <label for="dataEntrada" class="block text-xs font-semibold text-slate-700 mb-1">Data de Entrada (dataEntrada) *</label>
+                        <input id="dataEntrada" type="date" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
                     </div>
+
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Previsão de Alta (dataPrevistaAlta) *</label>
-                        <input type="date" required value="2026-10-12" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                        <label for="dataPrevistaAlta" class="block text-xs font-semibold text-slate-700 mb-1">Previsão de Alta (dataPrevistaAlta) *</label>
+                        <input id="dataPrevistaAlta" type="date" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
                     </div>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Observações Clínicas Iniciais (observacoes)</label>
-                    <textarea rows="3" placeholder="Motivo da internação, quadro clínico, restrições e orientações da enfermagem..." class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"></textarea>
+                    <label for="observacoes" class="block text-xs font-semibold text-slate-700 mb-1">Observações Clínicas Iniciais (observacoes)</label>
+                    <textarea id="observacoes" rows="3" maxlength="2000" placeholder="Motivo da internação, quadro clínico, restrições e orientações da enfermagem..." class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"></textarea>
                 </div>
 
                 <div class="pt-4 border-t border-slate-200 flex justify-end space-x-3">
-                    <button type="button" onclick="closeModal('admissionModal')" class="px-4 py-2 text-sm font-semibold text-slate-600 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-lg transition">Cancelar</button>
+                    <button type="button" data-fechar="admissionModal" class="px-4 py-2 text-sm font-semibold text-slate-600 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-lg transition">Cancelar</button>
                     <button type="submit" class="px-5 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow-sm transition">Confirmar Admissão</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- Modal: Registrar Alta (Método registrarAlta(data)) -->
+    <!-- Modal: Registrar Alta -->
     <div id="dischargeModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
         <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-200">
+
             <div class="flex items-center justify-between pb-4 border-b border-slate-200">
                 <h3 class="text-lg font-bold text-slate-900">Registrar Alta Hospitalar</h3>
-                <button onclick="closeModal('dischargeModal')" class="text-slate-400 hover:text-slate-600">
+                <button data-fechar="dischargeModal" class="text-slate-400 hover:text-slate-600">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                 </button>
             </div>
-            <form class="space-y-4 pt-4" onsubmit="event.preventDefault(); closeModal('dischargeModal'); alert('Alta registrada e vaga no quarto liberada com sucesso!');">
+
+            <form id="formAlta" class="space-y-4 pt-4">
+
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Data Efetiva de Alta (dataEfetivaAlta) *</label>
-                    <input type="date" required value="2026-10-06" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    <label for="dataEfetivaAlta" class="block text-xs font-semibold text-slate-700 mb-1">Data Efetiva de Alta (dataEfetivaAlta) *</label>
+                    <input id="dataEfetivaAlta" type="date" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
                 </div>
+
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Parecer de Alta & Recomendações *</label>
-                    <textarea rows="3" required placeholder="Condições do paciente no momento da liberação, prescrição domiciliar..." class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"></textarea>
+                    <label for="parecerAlta" class="block text-xs font-semibold text-slate-700 mb-1">Parecer de Alta & Recomendações</label>
+                    <textarea id="parecerAlta" rows="3" disabled placeholder="Campo ainda não disponível na API." class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"></textarea>
                 </div>
+
                 <div class="p-3 bg-amber-50 rounded-lg text-xs text-amber-800">
                     Ao confirmar a alta, o status da internação será alterado e a vaga ocupada no quarto será imediatamente liberada (<code class="font-mono">atualizarSituacao()</code>).
                 </div>
+
                 <div class="flex justify-end space-x-3 pt-2">
-                    <button type="button" onclick="closeModal('dischargeModal')" class="px-4 py-2 text-sm font-semibold text-slate-600 hover:text-slate-800 bg-slate-100 rounded-lg">Cancelar</button>
-                    <button type="submit" class="px-5 py-2 text-sm font-semibold text-white bg-amber-600 hover:bg-amber-700 rounded-lg">Confirmar Alta Médica</button>
+                    <button type="button" data-fechar="dischargeModal" class="px-4 py-2 text-sm font-semibold text-slate-600 hover:text-slate-800 bg-slate-100 rounded-lg">Cancelar</button>
+                    <button type="submit" class="px-5 py-2 text-sm font-semibold text-white bg-amber-600 hover:bg-amber-700 rounded-lg shadow-sm transition">Confirmar Alta Médica</button>
                 </div>
             </form>
         </div>
