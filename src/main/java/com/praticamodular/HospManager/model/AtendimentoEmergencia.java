@@ -1,5 +1,6 @@
 package com.praticamodular.HospManager.model;
 
+import com.praticamodular.HospManager.exception.AtendimentoIndisponivelException;
 import com.praticamodular.HospManager.exception.RegraNegocioException;
 import com.praticamodular.HospManager.exception.TransicaoInvalidaException;
 import com.praticamodular.HospManager.model.enums.PrioridadeEmergencia;
@@ -52,7 +53,7 @@ public class AtendimentoEmergencia extends Atendimento implements Comparable<Ate
             throw new RegraNegocioException("É necessário um profissional responsável para iniciar o atendimento");
         }
         if (medico.possuiAtendimentoEmAndamento(id) || medico.possuiConflito(LocalDate.now(), LocalTime.now())) {
-            throw new RegraNegocioException("Profissional já possui outro atendimento neste horário");
+            throw new AtendimentoIndisponivelException("Profissional já possui outro atendimento neste horário");
         }
         this.status = StatusEmergencia.EM_ATENDIMENTO;
         this.medico = medico;

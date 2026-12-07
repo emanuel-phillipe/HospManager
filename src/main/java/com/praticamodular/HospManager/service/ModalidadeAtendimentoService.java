@@ -35,17 +35,19 @@ public class ModalidadeAtendimentoService {
         return agenda.executar(() -> {
             Paciente paciente = paciente(dados.pacienteId());
             ProfissionalSaude profissional = profissional(dados.cirurgiaoId());
-            if (!(profissional instanceof Cirurgiao cirurgiao)) throw new RegraNegocioException("Responsável deve ser cirurgião");
+            if (!(profissional instanceof Cirurgiao cirurgiao)) throw new ProfissionalIncompativelException("Responsável deve ser cirurgião");
             agenda.carregar(cirurgiao);
-            agenda.validarPaciente(paciente.getId(), dados.data(), dados.horario(), null);
             if (dados.tipoCirurgia() != TipoCirurgia.EMERGENCIAL
                     && !LocalDateTime.of(dados.data(), dados.horario()).isAfter(LocalDateTime.now())) {
                 throw new RegraNegocioException("Cirurgia eletiva ou urgente deve ser agendada no futuro");
             }
             ProcedimentoCirurgico procedimento = new ProcedimentoCirurgico(UUID.randomUUID().toString(), paciente,
                     dados.data(), dados.horario(), dados.observacoes(), cirurgiao, dados.descricao(),
-                    dados.tipoCirurgia(), dados.observacoesPreOperatorias());
+                    dados.tipoCirurgia(), dados.observacoesPreOperatorias(), dados.sala(), dados.horarioFim());
             procedimento.validarCondicoes();
+            agenda.validarPaciente(paciente.getId(), procedimento.getData(), procedimento.getHorario(),
+                    procedimento.getDuracaoMinutos(), null);
+            agenda.validarSala(procedimento);
             // O relacionamento é consultado pelo cirurgiaoId, sem duas gravações dependentes.
             return AtendimentoResumoResponse.de(procedimentos.insert(procedimento));
         });
@@ -60,10 +62,10 @@ public class ModalidadeAtendimentoService {
     public AtendimentoResumoResponse iniciarProcedimento(String id) {
         return alterarProcedimento(id, p -> {
             ProfissionalSaude profissional = profissional(p.getResponsavelId());
-            if (!(profissional instanceof Cirurgiao cirurgiao)) throw new RegraNegocioException("Responsável deve ser cirurgião");
+            if (!(profissional instanceof Cirurgiao cirurgiao)) throw new ProfissionalIncompativelException("Responsável deve ser cirurgião");
             agenda.carregar(cirurgiao);
             p.carregarCirurgiao(cirurgiao);
-            agenda.validarPaciente(p.getPacienteId(), p.getData(), p.getHorario(), p.getId());
+            agenda.validarPaciente(p.getPacienteId(), p.getData(), p.getHorario(), p.getDuracaoMinutos(), p.getId());
             agenda.validarPacienteEmAtendimento(p.getPacienteId(), p.getId());
             p.iniciar();
         });
@@ -118,8 +120,7 @@ public class ModalidadeAtendimentoService {
                     .orElseThrow(() -> new RecursoNaoEncontradoException("Fila de emergência vazia"));
             ProfissionalSaude profissional = profissional(profissionalId);
             agenda.carregar(profissional);
-            LocalDateTime agora = LocalDateTime.now();
-            agenda.validarPaciente(e.getPacienteId(), agora.toLocalDate(), agora.toLocalTime(), e.getId());
+            // Na emergência só bloqueia atendimento em curso: horário marcado não impede socorrer o paciente.
             agenda.validarPacienteEmAtendimento(e.getPacienteId(), e.getId());
             e.iniciarAtendimento(profissional);
             return AtendimentoResumoResponse.de(emergencias.save(e));

@@ -1,6 +1,6 @@
 package com.praticamodular.HospManager.model;
 import org.springframework.data.annotation.Transient;
-import com.praticamodular.HospManager.exception.RegraNegocioException;
+import com.praticamodular.HospManager.exception.ProfissionalIncompativelException;
 import com.praticamodular.HospManager.model.enums.TipoConsulta;
 
 public class ConsultaRotina extends Consulta {
@@ -13,7 +13,7 @@ public class ConsultaRotina extends Consulta {
     @Override
     public void definirMedico(ProfissionalSaude profissional) {
         if (!(profissional instanceof MedicoClinicoGeral clinico)) {
-            throw new RegraNegocioException("Consulta de rotina deve ser com um médico clínico geral");
+            throw new ProfissionalIncompativelException("Consulta de rotina deve ser com um médico clínico geral");
         }
         this.medico = clinico;
         this.medicoId = clinico.getId();

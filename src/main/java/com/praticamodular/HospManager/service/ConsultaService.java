@@ -15,7 +15,6 @@ import org.springframework.data.support.PageableExecutionUtils;
 import org.springframework.stereotype.Service;
 import com.praticamodular.HospManager.dto.ConsultaRequest;
 import com.praticamodular.HospManager.dto.ConsultaResponse;
-import com.praticamodular.HospManager.exception.ConflitoException;
 import com.praticamodular.HospManager.exception.RecursoNaoEncontradoException;
 import com.praticamodular.HospManager.exception.RegraNegocioException;
 import com.praticamodular.HospManager.mapper.ConsultaMapper;
@@ -62,21 +61,10 @@ public class ConsultaService {
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Médico não encontrado"));
 
         agenda.carregar(medico);
-        if (medico.possuiConflito(dados.data(), dados.horario())) {
-            throw new ConflitoException("Profissional já possui atendimento neste horário");
-        }
-        agenda.validarPaciente(dados.pacienteId(), dados.data(), dados.horario(), null);
         Consulta consulta = mapper.nova(dados);
         consulta.definirMedico(medico);
         consulta.validarCondicoes();
-        if (consultas.existeConflitoMedico(medico.getId(), consulta.getData(), consulta.getHorario(),
-                StatusConsulta.ativos())) {
-            throw new ConflitoException("O médico já possui consulta nesse dia e horário");
-        }
-        if (consultas.existsByPacienteIdAndDataAndHorarioAndStatusIn(paciente.getId(), consulta.getData(),
-                consulta.getHorario(), StatusConsulta.ativos())) {
-            throw new ConflitoException("O paciente já possui consulta nesse dia e horário");
-        }
+        agenda.validarPaciente(paciente.getId(), consulta.getData(), consulta.getHorario(), null);
         consulta.setId(UUID.randomUUID().toString());
         return mapper.resposta(consultas.insert(consulta));
     }
