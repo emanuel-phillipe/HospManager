@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.function.Supplier;
 import org.springframework.stereotype.Service;
-import com.praticamodular.HospManager.exception.ConflitoException;
+import com.praticamodular.HospManager.exception.AtendimentoIndisponivelException;
 import com.praticamodular.HospManager.model.*;
 import com.praticamodular.HospManager.model.enums.*;
 import com.praticamodular.HospManager.repository.*;
@@ -44,7 +44,7 @@ public class AgendaService {
     public void validarPacienteEmAtendimento(String pacienteId, String ignorarId) {
         if (porPaciente(pacienteId).stream().filter(a -> !Objects.equals(a.getId(), ignorarId))
                 .anyMatch(Atendimento::estaEmAndamento)) {
-            throw new ConflitoException("Paciente já está em outro atendimento");
+            throw new AtendimentoIndisponivelException("Paciente já está em outro atendimento");
         }
     }
 
@@ -52,7 +52,7 @@ public class AgendaService {
         boolean conflito = porPaciente(pacienteId).stream().filter(a -> !Objects.equals(a.getId(), ignorarId))
                 .anyMatch(a -> ativo(a) && ((a instanceof AtendimentoEmergencia e && e.getStatus() == StatusEmergencia.EM_ATENDIMENTO)
                         || (Objects.equals(a.getData(), data) && mesmoMinuto(a.getHorario(), horario))));
-        if (conflito) throw new ConflitoException("Paciente já possui atendimento neste horário");
+        if (conflito) throw new AtendimentoIndisponivelException("Paciente já possui atendimento neste horário");
     }
 
     private boolean mesmoMinuto(LocalTime a, LocalTime b) {

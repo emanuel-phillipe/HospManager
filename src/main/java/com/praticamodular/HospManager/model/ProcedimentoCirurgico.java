@@ -1,5 +1,6 @@
 package com.praticamodular.HospManager.model;
 
+import com.praticamodular.HospManager.exception.AtendimentoIndisponivelException;
 import com.praticamodular.HospManager.exception.RegraNegocioException;
 import com.praticamodular.HospManager.exception.TransicaoInvalidaException;
 import com.praticamodular.HospManager.model.enums.TipoCirurgia;
@@ -107,10 +108,10 @@ public class ProcedimentoCirurgico extends Atendimento {
     public void validarCondicoes() {
         validarDadosObrigatorios();
         if (tipoCirurgia != TipoCirurgia.EMERGENCIAL && !cirurgiao.estaDisponivel(data, horario)) {
-            throw new RegraNegocioException("Cirurgião indisponível em " + data + " " + horario);
+            throw new AtendimentoIndisponivelException("Cirurgião indisponível em " + data + " " + horario);
         }
         if (cirurgiao.possuiConflito(data, horario, id)) {
-            throw new RegraNegocioException("Cirurgião já possui compromisso em " + data + " " + horario);
+            throw new AtendimentoIndisponivelException("Cirurgião já possui compromisso em " + data + " " + horario);
         }
     }
 

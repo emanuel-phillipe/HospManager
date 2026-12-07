@@ -36,7 +36,7 @@ public class ModalidadeAtendimentoService {
         return agenda.executar(() -> {
             Paciente paciente = paciente(dados.pacienteId());
             ProfissionalSaude profissional = profissional(dados.cirurgiaoId());
-            if (!(profissional instanceof Cirurgiao cirurgiao)) throw new RegraNegocioException("Responsável deve ser cirurgião");
+            if (!(profissional instanceof Cirurgiao cirurgiao)) throw new ProfissionalIncompativelException("Responsável deve ser cirurgião");
             agenda.carregar(cirurgiao);
             agenda.validarPaciente(paciente.getId(), dados.data(), dados.horario(), null);
             if (dados.tipoCirurgia() != TipoCirurgia.EMERGENCIAL
@@ -61,7 +61,7 @@ public class ModalidadeAtendimentoService {
     public AtendimentoResumoResponse iniciarProcedimento(String id) {
         return alterarProcedimento(id, p -> {
             ProfissionalSaude profissional = profissional(p.getResponsavelId());
-            if (!(profissional instanceof Cirurgiao cirurgiao)) throw new RegraNegocioException("Responsável deve ser cirurgião");
+            if (!(profissional instanceof Cirurgiao cirurgiao)) throw new ProfissionalIncompativelException("Responsável deve ser cirurgião");
             agenda.carregar(cirurgiao);
             p.carregarCirurgiao(cirurgiao);
             agenda.validarPaciente(p.getPacienteId(), p.getData(), p.getHorario(), p.getId());

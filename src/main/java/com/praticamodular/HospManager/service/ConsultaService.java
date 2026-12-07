@@ -15,7 +15,7 @@ import org.springframework.data.support.PageableExecutionUtils;
 import org.springframework.stereotype.Service;
 import com.praticamodular.HospManager.dto.ConsultaRequest;
 import com.praticamodular.HospManager.dto.ConsultaResponse;
-import com.praticamodular.HospManager.exception.ConflitoException;
+import com.praticamodular.HospManager.exception.AtendimentoIndisponivelException;
 import com.praticamodular.HospManager.exception.RecursoNaoEncontradoException;
 import com.praticamodular.HospManager.exception.RegraNegocioException;
 import com.praticamodular.HospManager.mapper.ConsultaMapper;
@@ -62,7 +62,7 @@ public class ConsultaService {
 
         agenda.carregar(medico);
         if (medico.possuiConflito(dados.data(), dados.horario())) {
-            throw new ConflitoException("Profissional já possui atendimento neste horário");
+            throw new AtendimentoIndisponivelException("Profissional já possui atendimento neste horário");
         }
         agenda.validarPaciente(dados.pacienteId(), dados.data(), dados.horario(), null);
         Consulta consulta = mapper.nova(dados);
@@ -70,11 +70,11 @@ public class ConsultaService {
         consulta.validarCondicoes();
         if (consultas.existeConflitoMedico(medico.getId(), consulta.getData(), consulta.getHorario(),
                 StatusConsulta.ativos())) {
-            throw new ConflitoException("O médico já possui consulta nesse dia e horário");
+            throw new AtendimentoIndisponivelException("O médico já possui consulta nesse dia e horário");
         }
         if (consultas.existsByPacienteIdAndDataAndHorarioAndStatusIn(paciente.getId(), consulta.getData(),
                 consulta.getHorario(), StatusConsulta.ativos())) {
-            throw new ConflitoException("O paciente já possui consulta nesse dia e horário");
+            throw new AtendimentoIndisponivelException("O paciente já possui consulta nesse dia e horário");
         }
         consulta.setId(UUID.randomUUID().toString());
         return mapper.resposta(consultas.insert(consulta));

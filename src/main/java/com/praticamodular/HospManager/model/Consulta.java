@@ -1,4 +1,5 @@
 package com.praticamodular.HospManager.model;
+import com.praticamodular.HospManager.exception.AtendimentoIndisponivelException;
 import org.springframework.data.mongodb.core.mapping.Document;
 import com.praticamodular.HospManager.exception.RegraNegocioException;
 import com.praticamodular.HospManager.model.enums.StatusConsulta;
@@ -62,10 +63,10 @@ public abstract class Consulta extends Atendimento {
         validarModalidade();
         exigirDataHoraFutura();
         if (medico.possuiConflito(data, horario, id)) {
-            throw new RegraNegocioException("Médico já possui atendimento neste horário");
+            throw new AtendimentoIndisponivelException("Médico já possui atendimento neste horário");
         }
         if (!medicoDisponivel(medico)) {
-            throw new RegraNegocioException("Médico não está disponível nesse dia e horário");
+            throw new AtendimentoIndisponivelException("Médico não está disponível nesse dia e horário");
         }
     }
 
