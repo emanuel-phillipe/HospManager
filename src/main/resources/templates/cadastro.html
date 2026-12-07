@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Criar conta · HospManager</title>
+    <link rel="stylesheet" th:href="@{/css/autenticacao.css}">
+</head>
+<body class="auth-layout">
+    <aside th:replace="~{fragmentos/autenticacao :: marca}"></aside>
+    <main class="auth-conteudo">
+        <section class="auth-cartao" aria-labelledby="titulo">
+            <h1 id="titulo">Criar conta</h1>
+            <p class="texto-secundario" th:text="${perfil.rotulo}"></p>
+            <form th:action="@{/cadastro/{rota}(rota=${perfil.rota})}" th:object="${dados}" method="post">
+                <div th:if="${#fields.hasGlobalErrors()}" role="alert" class="mensagem mensagem-erro">
+                    <p th:each="erro : ${#fields.globalErrors()}" th:text="${erro}"></p>
+                </div>
+                <div class="campo">
+                    <label for="nome">Nome completo</label>
+                    <input th:field="*{nome}" required maxlength="120" autocomplete="name"
+                           th:attr="aria-invalid=${#fields.hasErrors('nome')}" aria-describedby="erroNome">
+                    <span id="erroNome" class="erro-campo" th:errors="*{nome}"></span>
+                </div>
+                <div class="campo">
+                    <label for="email">E-mail do convite</label>
+                    <input th:field="*{email}" type="email" required maxlength="254" autocomplete="username"
+                           th:attr="aria-invalid=${#fields.hasErrors('email')}" aria-describedby="erroEmail">
+                    <span id="erroEmail" class="erro-campo" th:errors="*{email}"></span>
+                </div>
+                <div class="campo">
+                    <label for="convite">Código do convite</label>
+                    <input id="convite" name="convite" required maxlength="128" autocomplete="off" spellcheck="false"
+                           th:attr="aria-invalid=${#fields.hasErrors('convite')}" aria-describedby="erroConvite">
+                    <span id="erroConvite" class="erro-campo" th:errors="*{convite}"></span>
+                </div>
+                <div class="campo">
+                    <label for="senha">Senha</label>
+                    <input id="senha" name="senha" type="password" required minlength="12" maxlength="128" autocomplete="new-password"
+                           th:attr="aria-invalid=${#fields.hasErrors('senha')}" aria-describedby="ajudaSenha erroSenha">
+                    <span id="ajudaSenha" class="texto-secundario">Use pelo menos 12 caracteres.</span>
+                    <span id="erroSenha" class="erro-campo" th:errors="*{senha}"></span>
+                </div>
+                <div class="campo">
+                    <label for="confirmacaoSenha">Confirmar senha</label>
+                    <input id="confirmacaoSenha" name="confirmacaoSenha" type="password" required maxlength="128" autocomplete="new-password"
+                           th:attr="aria-invalid=${#fields.hasErrors('confirmacaoSenha')}" aria-describedby="erroConfirmacao">
+                    <span id="erroConfirmacao" class="erro-campo" th:errors="*{confirmacaoSenha}"></span>
+                </div>
+                <button class="botao">Criar conta</button>
+            </form>
+            <p class="nota texto-secundario">
+                <a th:href="@{/cadastro}">Escolher outro perfil</a> ·
+                <a th:href="@{/login/{rota}(rota=${perfil.rota})}">Entrar</a>
+            </p>
+        </section>
+    </main>
+</body>
+</html>

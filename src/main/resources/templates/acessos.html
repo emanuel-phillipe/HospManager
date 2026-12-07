@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Gerenciar acessos · HospManager</title>
+    <link rel="stylesheet" th:href="@{/css/autenticacao.css}">
+</head>
+<body>
+    <header class="acessos-topo">
+        <a th:href="@{/}">HospManager · Voltar ao painel</a>
+        <span th:text="${usuarioAtual?.nome}"></span>
+    </header>
+    <main class="acessos-conteudo">
+        <section class="auth-cartao" aria-labelledby="titulo">
+            <h1 id="titulo">Gerenciar acessos</h1>
+            <p class="texto-secundario">Gere um convite vinculado ao e-mail e ao perfil. O código vale por 48 horas e pode ser usado uma vez.</p>
+            <div th:if="${codigo}" class="mensagem" role="status">
+                <p>Convite gerado para <strong th:text="${emailConvidado}"></strong>, no perfil <strong th:text="${perfilConvidado.rotulo}"></strong>.</p>
+                <div class="campo">
+                    <label for="codigoGerado">Código para compartilhar com a pessoa convidada</label>
+                    <input id="codigoGerado" th:value="${codigo}" readonly>
+                </div>
+                <p>Página de cadastro <code th:text="@{/cadastro/{rota}(rota=${perfilConvidado.rota})}"></code></p>
+            </div>
+            <form th:action="@{/administracao/acessos}" th:object="${dados}" method="post">
+                <div class="campo">
+                    <label for="email">E-mail da pessoa convidada</label>
+                    <input th:field="*{email}" type="email" required maxlength="254" autocomplete="off"
+                           th:attr="aria-invalid=${#fields.hasErrors('email')}" aria-describedby="erroEmail">
+                    <span id="erroEmail" class="erro-campo" th:errors="*{email}"></span>
+                </div>
+                <div class="campo">
+                    <label for="perfil">Perfil</label>
+                    <select th:field="*{perfil}" required th:attr="aria-invalid=${#fields.hasErrors('perfil')}" aria-describedby="erroPerfil">
+                        <option value="">Selecione</option>
+                        <option th:each="perfil : ${perfis}" th:value="${perfil}" th:text="${perfil.rotulo}"></option>
+                    </select>
+                    <span id="erroPerfil" class="erro-campo" th:errors="*{perfil}"></span>
+                </div>
+                <button class="botao">Gerar convite</button>
+            </form>
+        </section>
+    </main>
+</body>
+</html>
