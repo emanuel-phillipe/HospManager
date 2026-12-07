@@ -117,7 +117,11 @@ public abstract class ProfissionalSaude extends Pessoa {
     }
 
     public boolean possuiConflito(LocalDate data, LocalTime horario, String ignorarId) {
+        return possuiConflito(data, horario, Atendimento.DURACAO_PADRAO_MINUTOS, ignorarId);
+    }
+
+    public boolean possuiConflito(LocalDate data, LocalTime horario, int duracaoMinutos, String ignorarId) {
         return atendimentos.stream().filter(a -> ignorarId == null || !ignorarId.equals(a.getId()))
-                .anyMatch(a -> a.ocupa(data, horario, Atendimento.DURACAO_PADRAO_MINUTOS));
+                .anyMatch(a -> a.ocupa(data, horario, duracaoMinutos));
     }
 }

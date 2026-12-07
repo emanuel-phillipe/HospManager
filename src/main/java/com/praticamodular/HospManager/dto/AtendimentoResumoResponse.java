@@ -7,7 +7,8 @@ public record AtendimentoResumoResponse(String id, String modalidade, String pac
         com.praticamodular.HospManager.model.enums.TipoCirurgia tipoCirurgia,
         String descricao, String observacoesPreOperatorias, String observacoesPosOperatorias,
         LocalDate dataEfetiva, LocalTime horarioEfetivo,
-        com.praticamodular.HospManager.model.enums.PrioridadeEmergencia prioridade) {
+        com.praticamodular.HospManager.model.enums.PrioridadeEmergencia prioridade,
+        String sala, LocalTime horarioFim) {
     public static AtendimentoResumoResponse de(Atendimento a) {
         String status = switch (a) {
             case Consulta c -> c.getStatus().name();
@@ -23,6 +24,8 @@ public record AtendimentoResumoResponse(String id, String modalidade, String pac
                 a instanceof ProcedimentoCirurgico p ? p.getObservacoesPosOperatorias() : null,
                 a instanceof ProcedimentoCirurgico p ? p.getDataEfetiva() : null,
                 a instanceof ProcedimentoCirurgico p ? p.getHorarioEfetivo() : null,
-                a instanceof AtendimentoEmergencia e ? e.getPrioridade() : null);
+                a instanceof AtendimentoEmergencia e ? e.getPrioridade() : null,
+                a instanceof ProcedimentoCirurgico p ? p.getSala() : null,
+                a instanceof ProcedimentoCirurgico p ? p.getHorarioFim() : null);
     }
 }

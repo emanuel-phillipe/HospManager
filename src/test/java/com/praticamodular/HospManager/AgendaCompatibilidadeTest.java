@@ -17,6 +17,7 @@ import org.junit.jupiter.api.Test;
 
 import com.praticamodular.HospManager.exception.AtendimentoIndisponivelException;
 import com.praticamodular.HospManager.exception.ProfissionalIncompativelException;
+import com.praticamodular.HospManager.exception.RegraNegocioException;
 import com.praticamodular.HospManager.model.*;
 import com.praticamodular.HospManager.model.enums.Especialidade;
 import com.praticamodular.HospManager.model.enums.TipoCirurgia;
@@ -96,18 +97,32 @@ class AgendaCompatibilidadeTest {
     }
 
     @Test
-    void recusaConflitoDoPacienteComCirurgia() {
-        Paciente paciente = new Paciente();
-        paciente.setId("p1");
-        Cirurgiao cirurgiao = disponivelNaSegunda(new Cirurgiao());
+    void recusaSalaComReservaSobreposta() {
         ProcedimentoRepository procedimentos = mock(ProcedimentoRepository.class);
-        when(procedimentos.findByPacienteId("p1")).thenReturn(List.of(new ProcedimentoCirurgico("cir1", paciente,
-                SEGUNDA, DEZ_HORAS, null, cirurgiao, "Apendicectomia", TipoCirurgia.ELETIVA, null)));
+        when(procedimentos.findBySala("SALA 1")).thenReturn(List.of(cirurgia("cir1", "Sala 1", DEZ_HORAS)));
         AgendaService agenda = new AgendaService(mock(ConsultaRepository.class), procedimentos,
                 mock(EmergenciaRepository.class));
 
         assertThrows(AtendimentoIndisponivelException.class,
-                () -> agenda.validarPaciente("p1", SEGUNDA, LocalTime.of(10, 15), null));
+                () -> agenda.validarSala(cirurgia("cir2", " sala 1 ", LocalTime.of(11, 30))));
+        assertDoesNotThrow(() -> agenda.validarSala(cirurgia("cir2", "Sala 1", LocalTime.of(12, 0))));
+    }
+
+    @Test
+    void recusaCirurgiaSemSalaOuComIntervaloInvalido() {
+        assertThrows(RegraNegocioException.class, () -> cirurgia("cir1", " ", DEZ_HORAS));
+        assertThrows(RegraNegocioException.class, () -> cirurgia("cir1", "Sala 1", LocalTime.of(23, 0)));
+    }
+
+    @Test
+    void recusaConflitoDoPacienteComCirurgia() {
+        ProcedimentoRepository procedimentos = mock(ProcedimentoRepository.class);
+        when(procedimentos.findByPacienteId("p1")).thenReturn(List.of(cirurgia("cir1", "Sala 1", DEZ_HORAS)));
+        AgendaService agenda = new AgendaService(mock(ConsultaRepository.class), procedimentos,
+                mock(EmergenciaRepository.class));
+
+        assertThrows(AtendimentoIndisponivelException.class,
+                () -> agenda.validarPaciente("p1", SEGUNDA, LocalTime.of(11, 30), null));
     }
 
     @Test
@@ -127,6 +142,14 @@ class AgendaCompatibilidadeTest {
     void recusaProfissionalDeOutraCategoria() {
         assertThrows(ProfissionalIncompativelException.class,
                 () -> new ConsultaRotina().definirMedico(new Cirurgiao()));
+    }
+
+    /** Cirurgia de duas horas a partir do horário informado. */
+    private static ProcedimentoCirurgico cirurgia(String id, String sala, LocalTime inicio) {
+        Paciente paciente = new Paciente();
+        paciente.setId("p1");
+        return new ProcedimentoCirurgico(id, paciente, SEGUNDA, inicio, null, disponivelNaSegunda(new Cirurgiao()),
+                "Apendicectomia", TipoCirurgia.ELETIVA, null, sala, inicio.plusHours(2));
     }
 
     private static ConsultaRotina rotina(String id, LocalTime horario) {

@@ -48,8 +48,20 @@ public class AgendaService {
     }
 
     public void validarPaciente(String pacienteId, LocalDate data, LocalTime horario, String ignorarId) {
+        validarPaciente(pacienteId, data, horario, Atendimento.DURACAO_PADRAO_MINUTOS, ignorarId);
+    }
+
+    public void validarPaciente(String pacienteId, LocalDate data, LocalTime horario, int duracaoMinutos,
+            String ignorarId) {
         boolean conflito = porPaciente(pacienteId).stream().filter(a -> !Objects.equals(a.getId(), ignorarId))
-                .anyMatch(a -> a.ocupa(data, horario, Atendimento.DURACAO_PADRAO_MINUTOS));
+                .anyMatch(a -> a.ocupa(data, horario, duracaoMinutos));
         if (conflito) throw new AtendimentoIndisponivelException("Paciente já possui atendimento neste horário");
+    }
+
+    public void validarSala(ProcedimentoCirurgico novo) {
+        boolean ocupada = procedimentos.findBySala(novo.getSala()).stream()
+                .filter(p -> !Objects.equals(p.getId(), novo.getId()))
+                .anyMatch(p -> p.ocupa(novo.getData(), novo.getHorario(), novo.getDuracaoMinutos()));
+        if (ocupada) throw new AtendimentoIndisponivelException("Sala " + novo.getSala() + " já reservada neste intervalo");
     }
 }
