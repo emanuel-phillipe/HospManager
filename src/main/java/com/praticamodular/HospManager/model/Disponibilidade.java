@@ -2,6 +2,7 @@
 package com.praticamodular.HospManager.model;
 
 import java.time.DayOfWeek;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalTime;
 
@@ -48,6 +49,11 @@ public class Disponibilidade {
                 && data.getDayOfWeek() == diaSemana
                 && !horario.isBefore(horaInicio)
                 && horario.isBefore(horaFim);
+    }
+
+    public boolean cobre(LocalDate data, LocalTime horario, int duracaoMinutos) {
+        // Duration evita o "dar a volta" na meia-noite que horario.plusMinutes() teria.
+        return cobre(data, horario) && Duration.between(horario, horaFim).toMinutes() >= duracaoMinutos;
     }
 
 

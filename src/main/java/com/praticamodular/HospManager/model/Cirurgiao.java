@@ -25,6 +25,10 @@ public class Cirurgiao extends ProfissionalSaude {
 
     public Especialidade getEspecialidadeCirurgica() { return getEspecialidade(); }
 
+    public boolean estaHabilitado() {
+        return isAtivo() && getEspecialidadeCirurgica() == Especialidade.CIRURGIA_GERAL;
+    }
+
     public List<ProcedimentoCirurgico> listarProcedimentos() {
         return getAtendimentos().stream().filter(ProcedimentoCirurgico.class::isInstance)
                 .map(ProcedimentoCirurgico.class::cast).toList();

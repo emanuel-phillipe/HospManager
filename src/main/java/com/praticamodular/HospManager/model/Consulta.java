@@ -1,4 +1,5 @@
 package com.praticamodular.HospManager.model;
+import com.praticamodular.HospManager.exception.AtendimentoIndisponivelException;
 import org.springframework.data.mongodb.core.mapping.Document;
 import com.praticamodular.HospManager.exception.RegraNegocioException;
 import com.praticamodular.HospManager.model.enums.StatusConsulta;
@@ -62,22 +63,11 @@ public abstract class Consulta extends Atendimento {
         validarModalidade();
         exigirDataHoraFutura();
         if (medico.possuiConflito(data, horario, id)) {
-            throw new RegraNegocioException("Médico já possui atendimento neste horário");
+            throw new AtendimentoIndisponivelException("Médico já possui atendimento neste horário");
         }
-        if (!medicoDisponivel(medico)) {
-            throw new RegraNegocioException("Médico não está disponível nesse dia e horário");
+        if (!medico.estaDisponivel(data, horario, getDuracaoMinutos())) {
+            throw new AtendimentoIndisponivelException("Médico não está disponível nesse dia e horário");
         }
-    }
-
-    private boolean medicoDisponivel(ProfissionalSaude medico) {
-        if (medico.getDisponibilidades() == null) {
-            return false;
-        }
-        return medico.getDisponibilidades().stream().anyMatch(d ->
-                d.getDiaSemana() == data.getDayOfWeek()
-                && d.getHoraInicio() != null && d.getHoraFim() != null
-                && !horario.isBefore(d.getHoraInicio())
-                && horario.isBefore(d.getHoraFim()));
     }
 
     public String getMotivo() { return motivo; }

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HospManager - Emergências</title><script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800">
+<header class="bg-slate-900 text-white px-6 py-4 flex flex-wrap justify-between gap-3"><a href="/" class="font-bold text-xl">HospManager</a><nav class="flex flex-wrap gap-4 text-sm"><a href="/">Painel</a><a href="/consultas.html">Consultas</a><a href="/historico-medico.html">Histórico</a><a href="/procedimentos.html">Procedimentos</a></nav></header>
+<main class="max-w-6xl mx-auto p-6 space-y-6">
+<section><h1 class="text-3xl font-bold">Fila de emergências</h1><p class="text-slate-500 mt-1">Os atendimentos são exibidos por prioridade e, em caso de empate, pela ordem de chegada.</p></section>
+<div id="mensagem" class="hidden rounded-lg p-3 text-sm"></div>
+<section class="bg-white rounded-xl shadow-sm border p-5"><h2 class="font-semibold text-lg mb-4">Registrar chegada</h2>
+<form id="formEmergencia" class="grid md:grid-cols-3 gap-4">
+<label class="text-sm">Paciente<select id="pacienteId" required class="mt-1 w-full border rounded-lg p-2"><option value="">Carregando pacientes...</option></select></label>
+<label class="text-sm">Prioridade<select id="prioridade" required class="mt-1 w-full border rounded-lg p-2"><option value="BAIXA">Baixa</option><option value="MODERADA">Moderada</option><option value="ALTA">Alta</option><option value="CRITICA">Crítica</option></select></label>
+<label class="text-sm">Observações<input id="observacoes" class="mt-1 w-full border rounded-lg p-2" placeholder="Motivo da chegada"></label>
+<div class="md:col-span-3"><button class="bg-blue-600 hover:bg-blue-700 text-white rounded-lg px-4 py-2">Adicionar à fila</button></div>
+</form></section>
+<section class="bg-white rounded-xl shadow-sm border p-5"><div class="flex flex-wrap justify-between gap-3 mb-4"><h2 class="font-semibold text-lg">Atendimentos registrados</h2><button onclick="carregar()" class="border rounded-lg px-3 py-2 text-sm">Atualizar lista</button></div>
+<div class="overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-slate-100"><tr><th class="p-3">Paciente (ID)</th><th class="p-3">Prioridade</th><th class="p-3">Chegada</th><th class="p-3">Situação</th><th class="p-3">Ações</th></tr></thead><tbody id="lista"><tr><td colspan="5" class="p-4 text-slate-500">Carregando...</td></tr></tbody></table></div></section>
+<section class="bg-white rounded-xl shadow-sm border p-5"><h2 class="font-semibold text-lg mb-3">Chamar próximo paciente</h2><form id="formChamar" class="flex flex-wrap gap-3"><select id="profissionalId" required class="border rounded-lg p-2 min-w-64"><option value="">Selecione o profissional</option></select><button class="bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg px-4 py-2">Chamar próximo</button></form></section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+function aviso(texto, erro=false){$('mensagem').textContent=texto;$('mensagem').className='rounded-lg p-3 text-sm '+(erro?'bg-red-100 text-red-700':'bg-emerald-100 text-emerald-700');}
+async function requisicao(url, op={}){const r=await fetch(url,{headers:{'Content-Type':'application/json',...(op.headers||{})},...op});if(!r.ok){let t=await r.text();throw new Error(t||`Erro HTTP ${r.status}`);}return r.status===204?null:r.json();}
+async function carregarOpcoes(){const [p,m]=await Promise.all([requisicao('/pacientes?size=100'),requisicao('/profissionais?size=100')]);const pacientes=p.content||p;const medicos=m.content||m;$('pacienteId').innerHTML='<option value="">Selecione o paciente</option>'+pacientes.map(x=>`<option value="${x.id}">${x.nome} — ${x.id}</option>`).join('');$('profissionalId').innerHTML='<option value="">Selecione o profissional</option>'+medicos.map(x=>`<option value="${x.id}">${x.nome} — ${x.tipo}</option>`).join('');}
+async function carregar(){try{const dados=await requisicao('/emergencias');$('lista').innerHTML=dados.length?dados.map(x=>`<tr class="border-t"><td class="p-3">${x.pacienteId}</td><td class="p-3 font-semibold">${x.prioridade||'-'}</td><td class="p-3">${x.data||''} ${x.horario||''}</td><td class="p-3">${x.status}</td><td class="p-3">${x.status==='EM_ATENDIMENTO'?`<button class="text-blue-700 underline" onclick="concluir('${x.id}')">Concluir atendimento</button>`:'-'}</td></tr>`).join(''):'<tr><td colspan="5" class="p-4 text-slate-500">Nenhuma emergência registrada.</td></tr>';}catch(e){aviso(e.message,true);}}
+$('formEmergencia').addEventListener('submit',async e=>{e.preventDefault();try{await requisicao('/emergencias',{method:'POST',body:JSON.stringify({pacienteId:$('pacienteId').value,prioridade:$('prioridade').value,observacoes:$('observacoes').value})});aviso('Paciente adicionado à fila.');$('formEmergencia').reset();await carregar();}catch(err){aviso(err.message,true);}});
+$('formChamar').addEventListener('submit',async e=>{e.preventDefault();try{const x=await requisicao('/emergencias/chamar-proximo',{method:'POST',body:JSON.stringify({profissionalId:$('profissionalId').value})});aviso('Próximo atendimento iniciado: '+x.id);await carregar();}catch(err){aviso(err.message,true);}});
+async function concluir(id){const observacoes=prompt('Informe as observações finais do atendimento:');if(!observacoes)return;try{await requisicao(`/emergencias/${id}/concluir`,{method:'PATCH',body:JSON.stringify({observacoes})});aviso('Atendimento concluído e registrado.');await carregar();}catch(e){aviso(e.message,true);}}
+carregarOpcoes().catch(e=>aviso('Não foi possível carregar pacientes/profissionais: '+e.message,true));carregar();
+</script></body></html>

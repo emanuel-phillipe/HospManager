@@ -1,11 +1,14 @@
 package com.praticamodular.HospManager.model;
 
+import com.praticamodular.HospManager.exception.AtendimentoIndisponivelException;
+import com.praticamodular.HospManager.exception.ProfissionalIncompativelException;
 import com.praticamodular.HospManager.exception.RegraNegocioException;
 import com.praticamodular.HospManager.exception.TransicaoInvalidaException;
 import com.praticamodular.HospManager.model.enums.TipoCirurgia;
 import com.praticamodular.HospManager.model.enums.StatusProcedimento;
 
 
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -25,6 +28,8 @@ public class ProcedimentoCirurgico extends Atendimento {
     private String cirurgiaoId;
     private String descricao;
     private TipoCirurgia tipoCirurgia;
+    private String sala;
+    private LocalTime horarioFim;
     private String observacoesPreOperatorias;
     private String observacoesPosOperatorias;
     private LocalDate dataEfetiva;
@@ -35,7 +40,8 @@ public class ProcedimentoCirurgico extends Atendimento {
 
     public ProcedimentoCirurgico(String id, Paciente paciente, LocalDate data, LocalTime horario,
                                  String observacoes, Cirurgiao cirurgiao, String descricao,
-                                 TipoCirurgia tipoCirurgia, String observacoesPreOperatorias) {
+                                 TipoCirurgia tipoCirurgia, String observacoesPreOperatorias,
+                                 String sala, LocalTime horarioFim) {
         this.id = id;
         this.pacienteId = paciente == null ? null : paciente.getId();
         this.data = data;
@@ -46,7 +52,29 @@ public class ProcedimentoCirurgico extends Atendimento {
         this.descricao = descricao;
         this.tipoCirurgia = tipoCirurgia;
         this.observacoesPreOperatorias = observacoesPreOperatorias;
+        this.sala = normalizarSala(sala);
+        this.horarioFim = horarioFim;
         validarDadosObrigatorios();
+        validarReserva();
+    }
+
+    /** "sala 1" e " Sala 1 " são a mesma sala. */
+    public static String normalizarSala(String sala) {
+        return sala == null ? null : sala.trim().toUpperCase(java.util.Locale.ROOT);
+    }
+
+    /** Registros gravados antes de existir o intervalo usam a duração padrão. */
+    @Override
+    public int getDuracaoMinutos() {
+        return horarioFim == null ? super.getDuracaoMinutos() : (int) Duration.between(horario, horarioFim).toMinutes();
+    }
+
+    // Só na criação, para não travar procedimentos antigos que não têm sala.
+    private void validarReserva() {
+        if (estaVazio(sala)) throw new RegraNegocioException("Sala é obrigatória");
+        if (horarioFim == null || !horarioFim.isAfter(horario)) {
+            throw new RegraNegocioException("Horário final deve ser posterior ao inicial, no mesmo dia");
+        }
     }
 
     // ---------- transições ----------
@@ -106,17 +134,20 @@ public class ProcedimentoCirurgico extends Atendimento {
     @Override
     public void validarCondicoes() {
         validarDadosObrigatorios();
-        if (tipoCirurgia != TipoCirurgia.EMERGENCIAL && !cirurgiao.estaDisponivel(data, horario)) {
-            throw new RegraNegocioException("Cirurgião indisponível em " + data + " " + horario);
+        if (tipoCirurgia != TipoCirurgia.EMERGENCIAL && !cirurgiao.estaDisponivel(data, horario, getDuracaoMinutos())) {
+            throw new AtendimentoIndisponivelException("Cirurgião indisponível em " + data + " " + horario);
         }
-        if (cirurgiao.possuiConflito(data, horario, id)) {
-            throw new RegraNegocioException("Cirurgião já possui compromisso em " + data + " " + horario);
+        if (cirurgiao.possuiConflito(data, horario, getDuracaoMinutos(), id)) {
+            throw new AtendimentoIndisponivelException("Cirurgião já possui compromisso em " + data + " " + horario);
         }
     }
 
     private void validarDadosObrigatorios() {
         if (pacienteId == null || pacienteId.isBlank()) throw new RegraNegocioException("Paciente é obrigatório");
-        if (cirurgiao == null || !cirurgiao.isAtivo()) throw new RegraNegocioException("Cirurgião é obrigatório");
+        if (cirurgiao == null) throw new RegraNegocioException("Cirurgião é obrigatório");
+        if (!cirurgiao.estaHabilitado()) {
+            throw new ProfissionalIncompativelException("Cirurgião não habilitado: é preciso estar ativo e ter CIRURGIA_GERAL");
+        }
         if (tipoCirurgia == null) throw new RegraNegocioException("Tipo de cirurgia é obrigatório");
         if (estaVazio(descricao)) throw new RegraNegocioException("Descrição é obrigatória");
         if (data == null || horario == null) throw new RegraNegocioException("Data/horário são obrigatórios");
@@ -149,6 +180,8 @@ public class ProcedimentoCirurgico extends Atendimento {
 
     public Cirurgiao getCirurgiao() { return cirurgiao; }
     public String getDescricao() { return descricao; }
+    public String getSala() { return sala; }
+    public LocalTime getHorarioFim() { return horarioFim; }
     public TipoCirurgia getTipoCirurgia() { return tipoCirurgia; }
     public StatusProcedimento getStatus() { return status; }
     public String getObservacoesPreOperatorias() { return observacoesPreOperatorias; }

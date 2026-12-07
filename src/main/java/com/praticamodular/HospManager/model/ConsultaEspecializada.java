@@ -1,4 +1,5 @@
 package com.praticamodular.HospManager.model;
+import com.praticamodular.HospManager.exception.ProfissionalIncompativelException;
 import org.springframework.data.annotation.Transient;
 import com.praticamodular.HospManager.exception.RegraNegocioException;
 import com.praticamodular.HospManager.model.enums.Especialidade;
@@ -15,7 +16,7 @@ public class ConsultaEspecializada extends Consulta {
     @Override
     public void definirMedico(ProfissionalSaude profissional) {
         if (!(profissional instanceof MedicoEspecialista especialista)) {
-            throw new RegraNegocioException("Consulta especializada deve ser com um médico especialista");
+            throw new ProfissionalIncompativelException("Consulta especializada deve ser com um médico especialista");
         }
         this.medico = especialista;
         this.medicoId = especialista.getId();
@@ -27,7 +28,7 @@ public class ConsultaEspecializada extends Consulta {
             throw new RegraNegocioException("Especialidade é obrigatória na consulta especializada");
         }
         if (!medico.atendeEspecialidade(especialidade)) {
-            throw new RegraNegocioException("O médico não atende a especialidade " + especialidade);
+            throw new ProfissionalIncompativelException("O médico não atende a especialidade " + especialidade);
         }
     }
 

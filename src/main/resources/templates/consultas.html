@@ -95,7 +95,10 @@
                         </svg>
                         <span>Prontuário & Histórico</span>
                     </a>
-                </nav>
+                
+                    <a href="/emergencias.html" class="flex items-center space-x-3 px-3 py-2.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition"><span class="w-5 text-center">+</span><span>Emergências</span></a>
+                    <a href="/procedimentos.html" class="flex items-center space-x-3 px-3 py-2.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition"><span class="w-5 text-center">✚</span><span>Procedimentos</span></a>
+</nav>
             </div>
 
             <!-- Profile & System Info -->
@@ -141,18 +144,16 @@
                         <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                             <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                         </div>
-                        <input type="text" placeholder="Buscar por paciente ou médico..." class="w-full pl-9 pr-4 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                        <input type="text" id="busca" placeholder="Buscar por paciente ou médico..." class="w-full pl-9 pr-4 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
                     </div>
 
                     <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
                         <span class="text-xs font-semibold text-slate-500 uppercase">Status:</span>
-                        <button class="px-3 py-1.5 bg-blue-600 text-white text-xs font-semibold rounded-lg">Todas</button>
-                        <button class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium rounded-lg">Agendadas</button>
-                        <button class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium rounded-lg">Em Atendimento</button>
-                        <button class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium rounded-lg">Concluídas</button>
-                        <button class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium rounded-lg">Canceladas</button>
+                        <div id="filtros" class="flex flex-wrap gap-2"></div>
                     </div>
                 </div>
+
+                <div id="erroLista" role="alert" class="hidden p-3 bg-rose-50 border border-rose-200 rounded-lg text-sm text-rose-700"></div>
 
                 <!-- Consultas Table -->
                 <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
@@ -167,7 +168,7 @@
                         <table class="w-full text-left text-sm text-slate-600">
                             <thead class="bg-slate-50 text-slate-500 text-xs font-semibold uppercase tracking-wider border-b border-slate-200">
                                 <tr>
-                                    <th class="px-5 py-3.5">ID / Data & Hora</th>
+                                    <th class="px-5 py-3.5">Data & Hora</th>
                                     <th class="px-5 py-3.5">Paciente</th>
                                     <th class="px-5 py-3.5">Profissional Responsável</th>
                                     <th class="px-5 py-3.5">Motivo da Consulta</th>
@@ -176,168 +177,7 @@
                                     <th class="px-5 py-3.5 text-right">Ações</th>
                                 </tr>
                             </thead>
-                            <tbody class="divide-y divide-slate-100">
-                                <!-- Consulta 1 -->
-                                <tr class="hover:bg-slate-50 transition">
-                                    <td class="px-5 py-4">
-                                        <div class="font-bold text-blue-700">#CNS-2041</div>
-                                        <div class="text-xs text-slate-600 font-medium">06/10/2026 • 08:30</div>
-                                    </td>
-                                    <td class="px-5 py-4">
-                                        <div class="font-bold text-slate-900">Ana Clara Souza</div>
-                                        <div class="text-xs text-slate-400">CPF: 382.912.440-15</div>
-                                    </td>
-                                    <td class="px-5 py-4">
-                                        <div class="font-medium text-slate-800">Dr. Emanuel Phillipe</div>
-                                        <div class="text-xs text-blue-600 font-medium">Cardiologia (CRM/MG 48.291)</div>
-                                    </td>
-                                    <td class="px-5 py-4 text-xs text-slate-700 max-w-xs">
-                                        Check-up cardiológico preventivo e avaliação de arritmia
-                                    </td>
-                                    <td class="px-5 py-4">
-                                        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
-                                            Concluída
-                                        </span>
-                                    </td>
-                                    <td class="px-5 py-4 text-xs text-slate-500 max-w-xs truncate" title="ECG normal, pressão 120x80. Solicitado ecocardiograma de rotina.">
-                                        ECG normal, pressão 120x80. Solicitado ecocardiograma...
-                                    </td>
-                                    <td class="px-5 py-4 text-right space-x-2">
-                                        <a href="historico-medico.html" class="inline-flex items-center px-2 py-1 rounded bg-blue-50 text-blue-700 hover:bg-blue-100 text-xs font-semibold transition">
-                                            Prontuário
-                                        </a>
-                                    </td>
-                                </tr>
-
-                                <!-- Consulta 2 -->
-                                <tr class="hover:bg-slate-50 transition">
-                                    <td class="px-5 py-4">
-                                        <div class="font-bold text-blue-700">#CNS-2042</div>
-                                        <div class="text-xs text-slate-600 font-medium">06/10/2026 • 10:00</div>
-                                    </td>
-                                    <td class="px-5 py-4">
-                                        <div class="font-bold text-slate-900">Roberto Carlos Dias</div>
-                                        <div class="text-xs text-slate-400">CPF: 119.452.887-20</div>
-                                    </td>
-                                    <td class="px-5 py-4">
-                                        <div class="font-medium text-slate-800">Dra. Maria Fernanda</div>
-                                        <div class="text-xs text-purple-600 font-medium">Neurologia (CRM/MG 52.190)</div>
-                                    </td>
-                                    <td class="px-5 py-4 text-xs text-slate-700 max-w-xs">
-                                        Crises recorrentes de enxaqueca com fotofobia
-                                    </td>
-                                    <td class="px-5 py-4">
-                                        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">
-                                            Em Atendimento
-                                        </span>
-                                    </td>
-                                    <td class="px-5 py-4 text-xs text-slate-400 italic">
-                                        Em andamento...
-                                    </td>
-                                    <td class="px-5 py-4 text-right space-x-1">
-                                        <button onclick="openModal('concludeModal')" class="inline-flex items-center px-2.5 py-1 rounded bg-emerald-600 text-white hover:bg-emerald-700 text-xs font-semibold transition">
-                                            Concluir
-                                        </button>
-                                        <button onclick="alert('Consulta cancelada.');" class="text-rose-600 hover:text-rose-800 text-xs font-medium px-1.5">Cancelar</button>
-                                    </td>
-                                </tr>
-
-                                <!-- Consulta 3 -->
-                                <tr class="hover:bg-slate-50 transition">
-                                    <td class="px-5 py-4">
-                                        <div class="font-bold text-blue-700">#CNS-2043</div>
-                                        <div class="text-xs text-slate-600 font-medium">06/10/2026 • 11:15</div>
-                                    </td>
-                                    <td class="px-5 py-4">
-                                        <div class="font-bold text-slate-900">Mariana Lima Ferreira</div>
-                                        <div class="text-xs text-slate-400">CPF: 820.194.225-83</div>
-                                    </td>
-                                    <td class="px-5 py-4">
-                                        <div class="font-medium text-slate-800">Dr. Gabriel Mota</div>
-                                        <div class="text-xs text-emerald-600 font-medium">Ortopedia (CRM/MG 60.114)</div>
-                                    </td>
-                                    <td class="px-5 py-4 text-xs text-slate-700 max-w-xs">
-                                        Avaliação pós-fratura de tornozelo e fisioterapia
-                                    </td>
-                                    <td class="px-5 py-4">
-                                        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800">
-                                            Agendada
-                                        </span>
-                                    </td>
-                                    <td class="px-5 py-4 text-xs text-slate-400">
-                                        Pendente atendimento
-                                    </td>
-                                    <td class="px-5 py-4 text-right space-x-1">
-                                        <button onclick="alert('Iniciando atendimento...');" class="inline-flex items-center px-2.5 py-1 rounded bg-blue-600 text-white hover:bg-blue-700 text-xs font-semibold transition">
-                                            Iniciar
-                                        </button>
-                                        <button onclick="alert('Consulta cancelada.');" class="text-rose-600 hover:text-rose-800 text-xs font-medium px-1.5">Cancelar</button>
-                                    </td>
-                                </tr>
-
-                                <!-- Consulta 4 -->
-                                <tr class="hover:bg-slate-50 transition">
-                                    <td class="px-5 py-4">
-                                        <div class="font-bold text-blue-700">#CNS-2044</div>
-                                        <div class="text-xs text-slate-600 font-medium">06/10/2026 • 14:00</div>
-                                    </td>
-                                    <td class="px-5 py-4">
-                                        <div class="font-bold text-slate-900">Lucas Vinicius Santos</div>
-                                        <div class="text-xs text-slate-400">CPF: 712.339.401-92</div>
-                                    </td>
-                                    <td class="px-5 py-4">
-                                        <div class="font-medium text-slate-800">Dr. Gabriel Vinícius</div>
-                                        <div class="text-xs text-amber-600 font-medium">Pediatria (CRM/MG 63.882)</div>
-                                    </td>
-                                    <td class="px-5 py-4 text-xs text-slate-700 max-w-xs">
-                                        Acompanhamento de rotina infantil e vacinação
-                                    </td>
-                                    <td class="px-5 py-4">
-                                        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800">
-                                            Agendada
-                                        </span>
-                                    </td>
-                                    <td class="px-5 py-4 text-xs text-slate-400">
-                                        Pendente atendimento
-                                    </td>
-                                    <td class="px-5 py-4 text-right space-x-1">
-                                        <button onclick="alert('Iniciando atendimento...');" class="inline-flex items-center px-2.5 py-1 rounded bg-blue-600 text-white hover:bg-blue-700 text-xs font-semibold transition">
-                                            Iniciar
-                                        </button>
-                                        <button onclick="alert('Consulta cancelada.');" class="text-rose-600 hover:text-rose-800 text-xs font-medium px-1.5">Cancelar</button>
-                                    </td>
-                                </tr>
-
-                                <!-- Consulta 5 -->
-                                <tr class="hover:bg-slate-50 transition">
-                                    <td class="px-5 py-4">
-                                        <div class="font-bold text-blue-700">#CNS-2039</div>
-                                        <div class="text-xs text-slate-600 font-medium">05/10/2026 • 16:30</div>
-                                    </td>
-                                    <td class="px-5 py-4">
-                                        <div class="font-bold text-slate-900">Juliana Barbosa Matos</div>
-                                        <div class="text-xs text-slate-400">CPF: 441.902.138-44</div>
-                                    </td>
-                                    <td class="px-5 py-4">
-                                        <div class="font-medium text-slate-800">Dr. Luiz Rithiely</div>
-                                        <div class="text-xs text-slate-600 font-medium">Clínica Médica (CRM/MG 64.902)</div>
-                                    </td>
-                                    <td class="px-5 py-4 text-xs text-slate-700 max-w-xs">
-                                        Sintomas gripais persistentes
-                                    </td>
-                                    <td class="px-5 py-4">
-                                        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-100 text-rose-800">
-                                            Cancelada pelo Paciente
-                                        </span>
-                                    </td>
-                                    <td class="px-5 py-4 text-xs text-slate-400 italic">
-                                        Cancelamento solicitado via telefone com 24h de antecedência.
-                                    </td>
-                                    <td class="px-5 py-4 text-right">
-                                        <button onclick="openModal('appointmentModal')" class="text-blue-600 hover:underline text-xs font-semibold">Remarcar</button>
-                                    </td>
-                                </tr>
-                            </tbody>
+                            <tbody id="linhas" class="divide-y divide-slate-100"></tbody>
                         </table>
                     </div>
                 </div>
@@ -359,52 +199,48 @@
                 </button>
             </div>
 
-            <form class="p-6 space-y-4" onsubmit="event.preventDefault(); closeModal('appointmentModal'); alert('Consulta agendada com sucesso!');">
+            <form id="formAgendamento" class="p-6 space-y-4">
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Paciente *</label>
-                    <select required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white">
-                        <option value="">Selecione o paciente cadastrado...</option>
-                        <option value="1">Carlos Alberto da Silva (CPF: 123.456.789-00)</option>
-                        <option value="2">Ana Clara Souza (CPF: 382.912.440-15)</option>
-                        <option value="3">Roberto Carlos Dias (CPF: 119.452.887-20)</option>
-                        <option value="4">Mariana Lima Ferreira (CPF: 820.194.225-83)</option>
-                        <option value="5">Lucas Vinicius Santos (CPF: 712.339.401-92)</option>
+                    <label for="tipo" class="block text-xs font-semibold text-slate-700 mb-1">Tipo de Consulta *</label>
+                    <select id="tipo" name="tipo" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white">
+                        <option value="ROTINA">Rotina (clínico geral)</option>
+                        <option value="ESPECIALIZADA">Especializada</option>
                     </select>
                 </div>
 
+                <div id="campoEspecialidade" class="hidden">
+                    <label for="especialidade" class="block text-xs font-semibold text-slate-700 mb-1">Especialidade Solicitada *</label>
+                    <select id="especialidade" name="especialidade" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white"></select>
+                </div>
+
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Profissional de Saúde *</label>
-                    <select required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white">
-                        <option value="">Selecione o médico especialista...</option>
-                        <option value="1">Dr. Emanuel Phillipe - Cardiologia (CRM/MG 48.291)</option>
-                        <option value="2">Dra. Maria Fernanda - Neurologia (CRM/MG 52.190)</option>
-                        <option value="3">Dr. Gabriel Mota - Ortopedia (CRM/MG 60.114)</option>
-                        <option value="4">Dr. Gabriel Vinícius - Pediatria (CRM/MG 63.882)</option>
-                        <option value="5">Dr. Luiz Rithiely - Clínica Médica (CRM/MG 64.902)</option>
-                    </select>
+                    <label for="pacienteId" class="block text-xs font-semibold text-slate-700 mb-1">Paciente *</label>
+                    <select id="pacienteId" name="pacienteId" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white"></select>
+                </div>
+
+                <div>
+                    <label for="medicoId" class="block text-xs font-semibold text-slate-700 mb-1">Profissional de Saúde *</label>
+                    <select id="medicoId" name="medicoId" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white"></select>
                 </div>
 
                 <div class="grid grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Data da Consulta (data) *</label>
-                        <input type="date" required value="2026-10-07" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Data da Consulta *</label>
+                        <input type="date" name="data" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Horário (horario) *</label>
-                        <input type="time" required value="09:00" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Horário *</label>
+                        <input type="time" name="horario" required value="09:00" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
                     </div>
                 </div>
 
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Motivo da Consulta *</label>
-                    <textarea rows="2" required placeholder="Descreva os sintomas principais ou razão do atendimento..." class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"></textarea>
+                    <textarea name="motivo" rows="2" required placeholder="Descreva os sintomas principais ou razão do atendimento..." class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"></textarea>
                 </div>
 
-                <!-- Callout Conflitos -->
-                <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-xs text-emerald-800 flex items-center space-x-2">
-                    <svg class="w-4 h-4 text-emerald-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
-                    <span>Validação: Horário compatível com a disponibilidade do médico e sem sobreposição de atendimentos.</span>
-                </div>
+                <p class="text-xs text-slate-500">Cada consulta dura 30 minutos.</p>
+                <div id="erroAgendamento" role="alert" class="hidden p-3 bg-rose-50 border border-rose-200 rounded-lg text-sm text-rose-700"></div>
 
                 <div class="pt-4 border-t border-slate-200 flex justify-end space-x-3">
                     <button type="button" onclick="closeModal('appointmentModal')" class="px-4 py-2 text-sm font-semibold text-slate-600 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-lg transition">Cancelar</button>
@@ -423,10 +259,11 @@
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                 </button>
             </div>
-            <form class="space-y-4 pt-4" onsubmit="event.preventDefault(); closeModal('concludeModal'); alert('Consulta concluída e observações adicionadas ao histórico médico!');">
+            <form id="formConclusao" class="space-y-4 pt-4">
+                <div id="erroConclusao" role="alert" class="hidden p-3 bg-rose-50 border border-rose-200 rounded-lg text-sm text-rose-700"></div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Observações Médicas & Prescrição (observacoesMedicas) *</label>
-                    <textarea rows="4" required placeholder="Registre diagnósticos, prescrições de medicamentos, orientações e exames solicitados..." class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"></textarea>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Observações Médicas & Prescrição *</label>
+                    <textarea name="observacoes" rows="4" required placeholder="Registre diagnósticos, prescrições de medicamentos, orientações e exames solicitados..." class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"></textarea>
                 </div>
                 <div class="p-3 bg-blue-50 rounded-lg text-xs text-blue-700">
                     As observações serão automaticamente incorporadas ao <strong>Histórico Médico</strong> do paciente como um novo Registro de Atendimento.
@@ -438,5 +275,7 @@
             </form>
         </div>
     </div>
+    <script src="/js/api.js"></script>
+    <script src="/js/consultas.js"></script>
 </body>
 </html>
