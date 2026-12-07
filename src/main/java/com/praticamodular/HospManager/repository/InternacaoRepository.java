@@ -11,6 +11,7 @@ import com.praticamodular.HospManager.model.enums.StatusInternacao;
 public interface InternacaoRepository extends MongoRepository<Internacao, String> {
 
     long countByQuartoIdAndStatus(String quartoId, StatusInternacao status);
+    long countByStatus(StatusInternacao status);
 
     List<Internacao> findByPacienteIdOrderByDataEntradaDesc(String pacienteId);
 

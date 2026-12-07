@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+    <th:block th:replace="~{fragmentos/autenticacao :: csrf}"></th:block>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>HospManager - Painel de Controle</title>
@@ -33,10 +34,10 @@
     </script>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased">
-    <div class="flex h-screen overflow-hidden">
+    <div class="flex min-h-screen flex-col md:h-screen md:flex-row md:overflow-hidden">
 
         <!-- Sidebar -->
-        <aside class="w-64 bg-slate-900 text-slate-300 flex flex-col justify-between flex-shrink-0">
+        <aside class="w-full shrink-0 bg-slate-900 text-slate-300 md:w-64 md:overflow-y-auto">
             <div>
                 <!-- Brand Header -->
                 <div class="h-16 flex items-center px-6 bg-slate-950 border-b border-slate-800">
@@ -51,7 +52,7 @@
                 </div>
 
                 <!-- Navigation Links -->
-                <nav class="p-4 space-y-1.5 text-sm font-medium">
+                <nav class="flex gap-2 overflow-x-auto whitespace-nowrap p-4 text-sm font-medium md:block md:space-y-1.5">
                     <a href="index.html" class="flex items-center space-x-3 px-3 py-2.5 rounded-lg bg-blue-600 text-white font-semibold shadow-sm">
                         <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
@@ -108,37 +109,16 @@
                     </a>
                 </nav>
             </div>
-
-            <!-- Profile & System Info -->
-            <div class="p-4 border-t border-slate-800 bg-slate-950/60">
-                <div class="flex items-center space-x-3">
-                    <div class="w-10 h-10 rounded-full bg-blue-700 text-white font-semibold flex items-center justify-center text-sm border-2 border-blue-400">
-                        MF
-                    </div>
-                    <div class="overflow-hidden">
-                        <p class="text-sm font-semibold text-white truncate">Dra. Maria Fernanda</p>
-                        <p class="text-xs text-slate-400 truncate">Diretoria Clínica</p>
-                    </div>
-                </div>
-                <div class="mt-3 pt-3 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-500">
-                    <span>Versão 1.0.0</span>
-                    <span class="inline-flex items-center text-emerald-400 font-medium">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-1 animate-pulse"></span> Sistema Ativo
-                    </span>
-                </div>
-            </div>
+            <div th:replace="~{fragmentos/autenticacao :: usuario}"></div>
         </aside>
 
         <!-- Main Content Area -->
-        <div class="flex-1 flex flex-col overflow-y-auto">
+        <div class="flex min-w-0 flex-1 flex-col md:overflow-y-auto">
 
             <!-- Topbar Header -->
-            <header class="h-16 bg-white border-b border-slate-200 px-8 flex items-center justify-between sticky top-0 z-20">
+            <header class="sticky top-0 z-20 flex min-h-16 flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-white px-4 py-2 md:px-8">
                 <div class="flex items-center space-x-4">
                     <h1 class="text-xl font-bold text-slate-800">Visão Geral do Hospital</h1>
-                    <span class="bg-blue-50 text-blue-700 text-xs px-2.5 py-1 rounded-full font-medium border border-blue-200">
-                        Plantão Diurno • Outubro 2026
-                    </span>
                 </div>
                 
                 <div class="flex items-center space-x-3">
@@ -153,390 +133,74 @@
                 </div>
             </header>
 
-            <!-- Dashboard Content Body -->
-            <main class="p-8 space-y-8 flex-1">
-
-                <!-- Welcome Banner -->
-                <div class="bg-gradient-to-r from-blue-700 via-blue-800 to-indigo-900 rounded-2xl p-6 text-white shadow-xl shadow-blue-900/10 relative overflow-hidden">
-                    <div class="relative z-10 max-w-2xl">
-                        <span class="inline-block px-3 py-1 bg-white/20 backdrop-blur-md rounded-full text-xs font-semibold tracking-wide uppercase text-blue-100 mb-2">Painel Operacional HospManager</span>
-                        <h2 class="text-2xl font-bold text-white mb-2">Bem-vindo ao Sistema de Gerenciamento Hospitalar</h2>
-                        <p class="text-blue-100 text-sm leading-relaxed">
-                            Controle unificado de pacientes, plantões médicos, agendamentos, internações e ocupação de leitos em tempo real.
-                        </p>
+            <main class="p-4 md:p-8 space-y-6 flex-1">
+                <form id="filtroDashboard" class="flex flex-wrap items-end gap-4 rounded-xl border bg-white p-5">
+                    <label class="text-sm font-medium">Data inicial
+                        <input name="inicio" type="date" class="mt-1 block rounded-lg border p-2">
+                    </label>
+                    <label class="text-sm font-medium">Data final
+                        <input name="fim" type="date" class="mt-1 block rounded-lg border p-2">
+                    </label>
+                    <button class="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white">Aplicar período</button>
+                    <button type="reset" class="rounded-lg border px-4 py-2 text-sm font-semibold">Limpar</button>
+                    <p class="basis-full text-sm text-slate-600">O período inclui as duas datas e se aplica aos atendimentos concluídos, pela data registrada no atendimento.</p>
+                </form>
+                <p id="erroDashboard" role="alert" class="hidden rounded-lg bg-red-50 p-3 text-sm text-red-800"></p>
+                <p id="estadoDashboard" role="status" class="text-sm text-slate-600"></p>
+                <section aria-label="Indicadores do hospital" class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                    <div class="rounded-xl border bg-white p-5 shadow-sm">
+                        <h2 class="text-sm font-semibold text-slate-600">Consultas realizadas</h2>
+                        <p id="consultasRealizadas" class="mt-2 text-3xl font-bold text-slate-900">—</p>
                     </div>
-                    <div class="absolute -right-8 -bottom-10 opacity-15 pointer-events-none">
-                        <svg class="w-72 h-72 text-white" fill="currentColor" viewBox="0 0 24 24">
-                            <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/>
-                        </svg>
+                    <div class="rounded-xl border bg-white p-5 shadow-sm">
+                        <h2 class="text-sm font-semibold text-slate-600">Pacientes ativos</h2>
+                        <p id="pacientesAtivos" class="mt-2 text-3xl font-bold text-slate-900">—</p>
                     </div>
+                    <div class="rounded-xl border bg-white p-5 shadow-sm">
+                        <h2 class="text-sm font-semibold text-slate-600">Profissionais ativos</h2>
+                        <p id="profissionaisAtivos" class="mt-2 text-3xl font-bold text-slate-900">—</p>
+                    </div>
+                    <div class="rounded-xl border bg-white p-5 shadow-sm">
+                        <h2 class="text-sm font-semibold text-slate-600">Internações ativas</h2>
+                        <p id="internacoesAtivas" class="mt-2 text-3xl font-bold text-slate-900">—</p>
+                    </div>
+                    <div class="rounded-xl border bg-white p-5 shadow-sm">
+                        <h2 class="text-sm font-semibold text-slate-600">Quartos com vagas</h2>
+                        <p id="quartosDisponiveis" class="mt-2 text-3xl font-bold text-slate-900">—</p>
+                    </div>
+                    <div class="rounded-xl border bg-white p-5 shadow-sm">
+                        <h2 class="text-sm font-semibold text-slate-600">Quartos lotados</h2>
+                        <p id="quartosOcupados" class="mt-2 text-3xl font-bold text-slate-900">—</p>
+                    </div>
+                    <div class="rounded-xl border bg-white p-5 shadow-sm">
+                        <h2 class="text-sm font-semibold text-slate-600">Leitos disponíveis</h2>
+                        <p id="leitosDisponiveis" class="mt-2 text-3xl font-bold text-slate-900">—</p>
+                    </div>
+                    <div class="rounded-xl border bg-white p-5 shadow-sm">
+                        <h2 class="text-sm font-semibold text-slate-600">Leitos ocupados</h2>
+                        <p id="leitosOcupados" class="mt-2 text-3xl font-bold text-slate-900">—</p>
+                    </div>
+                </section>
+                <div class="grid gap-4 xl:grid-cols-2">
+                    <section class="rounded-xl border bg-white p-5 shadow-sm">
+                        <h2 class="font-bold">Atendimentos concluídos por modalidade</h2>
+                        <dl id="porModalidade" class="mt-3 divide-y"></dl>
+                    </section>
+                    <section class="overflow-x-auto rounded-xl border bg-white p-5 shadow-sm">
+                        <h2 class="font-bold">Atendimentos concluídos por profissional</h2>
+                        <table class="mt-3 w-full text-left text-sm">
+                            <thead><tr class="border-b">
+                                <th scope="col" class="py-2">Profissional</th>
+                                <th scope="col" class="py-2 text-right">Total</th>
+                            </tr></thead>
+                            <tbody id="porProfissional" class="divide-y"></tbody>
+                        </table>
+                    </section>
                 </div>
-
-                <!-- KPI Metric Cards -->
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-
-                    <!-- Metric 1: Pacientes -->
-                    <div class="bg-white rounded-xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition">
-                        <div class="flex items-center justify-between mb-3">
-                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Pacientes Ativos</span>
-                            <div class="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                                </svg>
-                            </div>
-                        </div>
-                        <div class="flex items-baseline space-x-2">
-                            <span class="text-3xl font-extrabold text-slate-800">1.248</span>
-                            <span class="text-xs text-emerald-600 font-semibold flex items-center">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"></path></svg>
-                                +12 esta semana
-                            </span>
-                        </div>
-                        <a href="pacientes.html" class="mt-3 block text-xs text-blue-600 hover:text-blue-700 font-medium">Gerenciar pacientes →</a>
-                    </div>
-
-                    <!-- Metric 2: Consultas Hoje -->
-                    <div class="bg-white rounded-xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition">
-                        <div class="flex items-center justify-between mb-3">
-                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Consultas Hoje</span>
-                            <div class="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-                                </svg>
-                            </div>
-                        </div>
-                        <div class="flex items-baseline space-x-2">
-                            <span class="text-3xl font-extrabold text-slate-800">38</span>
-                            <span class="text-xs text-slate-500 font-medium">18 realizadas • 20 pendentes</span>
-                        </div>
-                        <a href="consultas.html" class="mt-3 block text-xs text-emerald-600 hover:text-emerald-700 font-medium">Ver agenda do dia →</a>
-                    </div>
-
-                    <!-- Metric 3: Internações Ativas -->
-                    <div class="bg-white rounded-xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition">
-                        <div class="flex items-center justify-between mb-3">
-                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Internações Ativas</span>
-                            <div class="w-10 h-10 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
-                                </svg>
-                            </div>
-                        </div>
-                        <div class="flex items-baseline space-x-2">
-                            <span class="text-3xl font-extrabold text-slate-800">24</span>
-                            <span class="text-xs text-amber-600 font-semibold">3 altas previstas hoje</span>
-                        </div>
-                        <a href="internacoes.html" class="mt-3 block text-xs text-indigo-600 hover:text-indigo-700 font-medium">Controlar internações →</a>
-                    </div>
-
-                    <!-- Metric 4: Ocupação de Leitos -->
-                    <div class="bg-white rounded-xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition">
-                        <div class="flex items-center justify-between mb-3">
-                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Ocupação de Quartos</span>
-                            <div class="w-10 h-10 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path>
-                                </svg>
-                            </div>
-                        </div>
-                        <div class="flex items-baseline space-x-2">
-                            <span class="text-3xl font-extrabold text-slate-800">75%</span>
-                            <span class="text-xs text-slate-500 font-medium">24 / 32 leitos ocupados</span>
-                        </div>
-                        <a href="quartos.html" class="mt-3 block text-xs text-amber-600 hover:text-amber-700 font-medium">Mapa de leitos →</a>
-                    </div>
-
-                </div>
-
-                <!-- Two-Column Section: Schedule & Room Status -->
-                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-
-                    <!-- Col 1 & 2: Consultas Recentes / Agendamentos de Hoje -->
-                    <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-                        <div class="p-5 border-b border-slate-200 flex items-center justify-between">
-                            <div>
-                                <h3 class="text-base font-bold text-slate-800">Próximas Consultas de Hoje</h3>
-                                <p class="text-xs text-slate-500">Agendamentos respeitando disponibilidade dos profissionais</p>
-                            </div>
-                            <a href="consultas.html" class="text-xs font-semibold text-blue-600 hover:text-blue-800">Ver todas (38) →</a>
-                        </div>
-                        <div class="overflow-x-auto">
-                            <table class="w-full text-left text-sm text-slate-600">
-                                <thead class="bg-slate-50 text-slate-500 text-xs font-semibold uppercase tracking-wider border-b border-slate-200">
-                                    <tr>
-                                        <th class="px-5 py-3.5">Horário</th>
-                                        <th class="px-5 py-3.5">Paciente</th>
-                                        <th class="px-5 py-3.5">Profissional / Especialidade</th>
-                                        <th class="px-5 py-3.5">Motivo</th>
-                                        <th class="px-5 py-3.5">Status</th>
-                                        <th class="px-5 py-3.5 text-right">Ação</th>
-                                    </tr>
-                                </thead>
-                                <tbody class="divide-y divide-slate-100">
-                                    <tr class="hover:bg-slate-50 transition">
-                                        <td class="px-5 py-3.5 font-bold text-blue-700">08:30</td>
-                                        <td class="px-5 py-3.5">
-                                            <div class="font-medium text-slate-900">Ana Clara Souza</div>
-                                            <div class="text-xs text-slate-400">CPF: 382.912.440-15</div>
-                                        </td>
-                                        <td class="px-5 py-3.5">
-                                            <div class="font-medium text-slate-800">Dr. Emanuel Phillipe</div>
-                                            <div class="text-xs text-slate-400">Cardiologia (CRM/MG 48.291)</div>
-                                        </td>
-                                        <td class="px-5 py-3.5 text-xs text-slate-500">Check-up cardiológico preventivo</td>
-                                        <td class="px-5 py-3.5">
-                                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">
-                                                Concluída
-                                            </span>
-                                        </td>
-                                        <td class="px-5 py-3.5 text-right">
-                                            <a href="historico-medico.html" class="text-xs font-medium text-blue-600 hover:text-blue-800">Prontuário</a>
-                                        </td>
-                                    </tr>
-                                    <tr class="hover:bg-slate-50 transition">
-                                        <td class="px-5 py-3.5 font-bold text-blue-700">10:00</td>
-                                        <td class="px-5 py-3.5">
-                                            <div class="font-medium text-slate-900">Roberto Carlos Dias</div>
-                                            <div class="text-xs text-slate-400">CPF: 119.452.887-20</div>
-                                        </td>
-                                        <td class="px-5 py-3.5">
-                                            <div class="font-medium text-slate-800">Dra. Maria Fernanda</div>
-                                            <div class="text-xs text-slate-400">Neurologia (CRM/MG 52.190)</div>
-                                        </td>
-                                        <td class="px-5 py-3.5 text-xs text-slate-500">Crises recorrentes de enxaqueca</td>
-                                        <td class="px-5 py-3.5">
-                                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800">
-                                                Em Atendimento
-                                            </span>
-                                        </td>
-                                        <td class="px-5 py-3.5 text-right">
-                                            <a href="consultas.html" class="text-xs font-medium text-blue-600 hover:text-blue-800">Atender</a>
-                                        </td>
-                                    </tr>
-                                    <tr class="hover:bg-slate-50 transition">
-                                        <td class="px-5 py-3.5 font-bold text-blue-700">11:15</td>
-                                        <td class="px-5 py-3.5">
-                                            <div class="font-medium text-slate-900">Mariana Lima Ferreira</div>
-                                            <div class="text-xs text-slate-400">CPF: 820.194.225-83</div>
-                                        </td>
-                                        <td class="px-5 py-3.5">
-                                            <div class="font-medium text-slate-800">Dr. Gabriel Mota</div>
-                                            <div class="text-xs text-slate-400">Ortopedia (CRM/MG 60.114)</div>
-                                        </td>
-                                        <td class="px-5 py-3.5 text-xs text-slate-500">Avaliação pós-fratura de tornozelo</td>
-                                        <td class="px-5 py-3.5">
-                                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
-                                                Agendada
-                                            </span>
-                                        </td>
-                                        <td class="px-5 py-3.5 text-right">
-                                            <a href="consultas.html" class="text-xs font-medium text-blue-600 hover:text-blue-800">Confirmar</a>
-                                        </td>
-                                    </tr>
-                                    <tr class="hover:bg-slate-50 transition">
-                                        <td class="px-5 py-3.5 font-bold text-blue-700">14:00</td>
-                                        <td class="px-5 py-3.5">
-                                            <div class="font-medium text-slate-900">Lucas Vinicius Santos</div>
-                                            <div class="text-xs text-slate-400">CPF: 712.339.401-92</div>
-                                        </td>
-                                        <td class="px-5 py-3.5">
-                                            <div class="font-medium text-slate-800">Dr. Gabriel Vinícius</div>
-                                            <div class="text-xs text-slate-400">Pediatria (CRM/MG 63.882)</div>
-                                        </td>
-                                        <td class="px-5 py-3.5 text-xs text-slate-500">Acompanhamento de rotina infantil</td>
-                                        <td class="px-5 py-3.5">
-                                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
-                                                Agendada
-                                            </span>
-                                        </td>
-                                        <td class="px-5 py-3.5 text-right">
-                                            <a href="consultas.html" class="text-xs font-medium text-blue-600 hover:text-blue-800">Confirmar</a>
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-
-                    <!-- Col 3: Ocupação Rápida dos Quartos & Status -->
-                    <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between">
-                        <div>
-                            <div class="flex items-center justify-between mb-4">
-                                <h3 class="text-base font-bold text-slate-800">Situação dos Quartos</h3>
-                                <a href="quartos.html" class="text-xs font-semibold text-blue-600 hover:text-blue-800">Ver mapa →</a>
-                            </div>
-
-                            <div class="space-y-4">
-                                <!-- 1º Andar -->
-                                <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200/80">
-                                    <div class="flex justify-between items-center mb-1.5">
-                                        <span class="text-sm font-semibold text-slate-700">1º Andar - Enfermaria Geral</span>
-                                        <span class="text-xs font-bold text-emerald-700">8 / 12 leitos</span>
-                                    </div>
-                                    <div class="w-full bg-slate-200 rounded-full h-2">
-                                        <div class="bg-emerald-500 h-2 rounded-full" style="width: 66%"></div>
-                                    </div>
-                                    <div class="flex justify-between text-[11px] text-slate-500 mt-1">
-                                        <span>4 vagas disponíveis</span>
-                                        <span>66% ocupado</span>
-                                    </div>
-                                </div>
-
-                                <!-- 2º Andar -->
-                                <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200/80">
-                                    <div class="flex justify-between items-center mb-1.5">
-                                        <span class="text-sm font-semibold text-slate-700">2º Andar - Apartamentos</span>
-                                        <span class="text-xs font-bold text-amber-700">10 / 12 leitos</span>
-                                    </div>
-                                    <div class="w-full bg-slate-200 rounded-full h-2">
-                                        <div class="bg-amber-500 h-2 rounded-full" style="width: 83%"></div>
-                                    </div>
-                                    <div class="flex justify-between text-[11px] text-slate-500 mt-1">
-                                        <span>2 vagas disponíveis</span>
-                                        <span>83% ocupado</span>
-                                    </div>
-                                </div>
-
-                                <!-- 3º Andar UTI -->
-                                <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200/80">
-                                    <div class="flex justify-between items-center mb-1.5">
-                                        <span class="text-sm font-semibold text-slate-700">3º Andar - UTI Geral</span>
-                                        <span class="text-xs font-bold text-rose-700">6 / 8 leitos</span>
-                                    </div>
-                                    <div class="w-full bg-slate-200 rounded-full h-2">
-                                        <div class="bg-rose-500 h-2 rounded-full" style="width: 75%"></div>
-                                    </div>
-                                    <div class="flex justify-between text-[11px] text-slate-500 mt-1">
-                                        <span>2 vagas de emergência</span>
-                                        <span>75% ocupado</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Quick Action Card -->
-                        <div class="mt-6 pt-5 border-t border-slate-100">
-                            <div class="bg-blue-50/80 rounded-xl p-4 border border-blue-100">
-                                <div class="flex items-center space-x-2 text-blue-900 font-semibold text-sm">
-                                    <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                                    <span>Regra de Internação</span>
-                                </div>
-                                <p class="text-xs text-blue-700 mt-1">
-                                    Internações devem ser vinculadas a leitos vagos respeitando a capacidade máxima do quarto.
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-
-                </div>
-
-                <!-- Bottom Section: Profissionais de Plantão Hoje -->
-                <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
-                    <div class="flex items-center justify-between mb-5">
-                        <div>
-                            <h3 class="text-base font-bold text-slate-800">Equipe Médica em Plantão Hoje</h3>
-                            <p class="text-xs text-slate-500">Escala baseada nos períodos de disponibilidade cadastrados</p>
-                        </div>
-                        <a href="profissionais.html" class="text-xs font-semibold text-blue-600 hover:text-blue-800">Ver todos os profissionais →</a>
-                    </div>
-
-                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                        <!-- Profissional 1 -->
-                        <div class="p-4 rounded-xl border border-slate-200/80 hover:border-blue-300 transition bg-slate-50/50">
-                            <div class="flex items-center space-x-3">
-                                <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center text-sm">
-                                    EP
-                                </div>
-                                <div>
-                                    <h4 class="text-sm font-bold text-slate-900">Dr. Emanuel Phillipe</h4>
-                                    <p class="text-xs text-blue-600 font-medium">Cardiologia</p>
-                                </div>
-                            </div>
-                            <div class="mt-3 text-xs text-slate-500 space-y-1">
-                                <p><span class="font-medium text-slate-700">CRM:</span> MG 48.291</p>
-                                <p><span class="font-medium text-slate-700">Horário:</span> 08:00 - 17:00</p>
-                            </div>
-                            <div class="mt-3 flex items-center justify-between pt-2 border-t border-slate-200/60">
-                                <span class="inline-flex items-center text-xs text-emerald-600 font-medium">
-                                    <span class="w-2 h-2 rounded-full bg-emerald-500 mr-1.5"></span> Disponível
-                                </span>
-                                <a href="consultas.html" class="text-xs text-blue-600 hover:underline">Agendar</a>
-                            </div>
-                        </div>
-
-                        <!-- Profissional 2 -->
-                        <div class="p-4 rounded-xl border border-slate-200/80 hover:border-blue-300 transition bg-slate-50/50">
-                            <div class="flex items-center space-x-3">
-                                <div class="w-10 h-10 rounded-full bg-purple-100 text-purple-700 font-bold flex items-center justify-center text-sm">
-                                    MF
-                                </div>
-                                <div>
-                                    <h4 class="text-sm font-bold text-slate-900">Dra. Maria Fernanda</h4>
-                                    <p class="text-xs text-purple-600 font-medium">Neurologia</p>
-                                </div>
-                            </div>
-                            <div class="mt-3 text-xs text-slate-500 space-y-1">
-                                <p><span class="font-medium text-slate-700">CRM:</span> MG 52.190</p>
-                                <p><span class="font-medium text-slate-700">Horário:</span> 09:00 - 18:00</p>
-                            </div>
-                            <div class="mt-3 flex items-center justify-between pt-2 border-t border-slate-200/60">
-                                <span class="inline-flex items-center text-xs text-amber-600 font-medium">
-                                    <span class="w-2 h-2 rounded-full bg-amber-500 mr-1.5"></span> Em Consulta
-                                </span>
-                                <a href="consultas.html" class="text-xs text-blue-600 hover:underline">Ver agenda</a>
-                            </div>
-                        </div>
-
-                        <!-- Profissional 3 -->
-                        <div class="p-4 rounded-xl border border-slate-200/80 hover:border-blue-300 transition bg-slate-50/50">
-                            <div class="flex items-center space-x-3">
-                                <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 font-bold flex items-center justify-center text-sm">
-                                    GM
-                                </div>
-                                <div>
-                                    <h4 class="text-sm font-bold text-slate-900">Dr. Gabriel Mota</h4>
-                                    <p class="text-xs text-emerald-600 font-medium">Ortopedia</p>
-                                </div>
-                            </div>
-                            <div class="mt-3 text-xs text-slate-500 space-y-1">
-                                <p><span class="font-medium text-slate-700">CRM:</span> MG 60.114</p>
-                                <p><span class="font-medium text-slate-700">Horário:</span> 07:00 - 15:00</p>
-                            </div>
-                            <div class="mt-3 flex items-center justify-between pt-2 border-t border-slate-200/60">
-                                <span class="inline-flex items-center text-xs text-emerald-600 font-medium">
-                                    <span class="w-2 h-2 rounded-full bg-emerald-500 mr-1.5"></span> Disponível
-                                </span>
-                                <a href="consultas.html" class="text-xs text-blue-600 hover:underline">Agendar</a>
-                            </div>
-                        </div>
-
-                        <!-- Profissional 4 -->
-                        <div class="p-4 rounded-xl border border-slate-200/80 hover:border-blue-300 transition bg-slate-50/50">
-                            <div class="flex items-center space-x-3">
-                                <div class="w-10 h-10 rounded-full bg-amber-100 text-amber-700 font-bold flex items-center justify-center text-sm">
-                                    LR
-                                </div>
-                                <div>
-                                    <h4 class="text-sm font-bold text-slate-900">Dr. Luiz Rithiely</h4>
-                                    <p class="text-xs text-amber-600 font-medium">Clínica Médica</p>
-                                </div>
-                            </div>
-                            <div class="mt-3 text-xs text-slate-500 space-y-1">
-                                <p><span class="font-medium text-slate-700">CRM:</span> MG 64.902</p>
-                                <p><span class="font-medium text-slate-700">Horário:</span> 12:00 - 20:00</p>
-                            </div>
-                            <div class="mt-3 flex items-center justify-between pt-2 border-t border-slate-200/60">
-                                <span class="inline-flex items-center text-xs text-emerald-600 font-medium">
-                                    <span class="w-2 h-2 rounded-full bg-emerald-500 mr-1.5"></span> Disponível
-                                </span>
-                                <a href="consultas.html" class="text-xs text-blue-600 hover:underline">Agendar</a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
             </main>
         </div>
     </div>
+    <script src="/js/api.js"></script>
+    <script src="/js/dashboard.js"></script>
 </body>
 </html>

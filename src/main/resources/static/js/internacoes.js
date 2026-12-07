@@ -46,65 +46,6 @@ function closeModal(id) {
     document.getElementById(id).classList.add("hidden");
 }
 
-// Comunicação com a API
-
-async function requisicao(url, metodo = "GET", dados = null) {
-    const opcoes = {
-        method: metodo,
-        headers: {
-            "Content-Type": "application/json",
-            "Accept": "application/json"
-        }
-    };
-
-    if (dados !== null) {
-        opcoes.body = JSON.stringify(dados);
-    }
-
-    const resposta = await fetch(url, opcoes);
-    const resultado = await resposta.json().catch(() => null);
-
-    if (!resposta.ok) {
-        throw new Error(
-            resultado?.mensagem ||
-            "Erro na operação: " + resposta.status
-        );
-    }
-
-    if (resultado === null && resposta.status !== 204) {
-        throw new Error("Resposta inválida da API.");
-    }
-
-    return resultado;
-}
-
-async function listarTodos(url) {
-    const resultado = await requisicao(url);
-
-    if (Array.isArray(resultado)) {
-        return resultado;
-    }
-
-    const itens = [...(resultado.content || [])];
-
-    const totalPaginas =
-        resultado.totalPages ??
-        resultado.page?.totalPages ??
-        1;
-
-    for (let pagina = 1; pagina < totalPaginas; pagina++) {
-        const separador = url.includes("?") ? "&" : "?";
-
-        const proximaPagina = await requisicao(
-            url + separador + "page=" + pagina
-        );
-
-        itens.push(...(proximaPagina.content || []));
-    }
-
-    return itens;
-}
-
 // Listagem de internações
 
 async function carregarInternacoes() {
@@ -495,7 +436,7 @@ async function cadastrarInternacao(evento) {
     botao.disabled = true;
 
     try {
-        await requisicao("/internacoes", "POST", dados);
+        await api("/internacoes", "POST", dados);
 
         closeModal("admissionModal");
 
@@ -544,7 +485,7 @@ async function registrarAlta(evento) {
     botao.disabled = true;
 
     try {
-        await requisicao(
+        await api(
             "/internacoes/" +
             encodeURIComponent(internacaoSelecionada) +
             "/alta",

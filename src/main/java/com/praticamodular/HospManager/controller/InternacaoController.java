@@ -26,7 +26,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
-@io.swagger.v3.oas.annotations.security.SecurityRequirement(name = "basicAuth")
+@io.swagger.v3.oas.annotations.security.SecurityRequirement(name = "sessao")
 @RestController
 @RequestMapping("/internacoes")
 @Tag(name = "Internações", description = "Admissão, acompanhamento e alta hospitalar")

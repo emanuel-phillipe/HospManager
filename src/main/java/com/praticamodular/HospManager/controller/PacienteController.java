@@ -18,6 +18,7 @@ import com.praticamodular.HospManager.dto.*;
 import com.praticamodular.HospManager.service.PacienteService;
 
 @RestController
+@io.swagger.v3.oas.annotations.security.SecurityRequirement(name = "sessao")
 @RequestMapping("/pacientes")
 @Tag(name = "Pacientes", description = "Cadastro de pacientes e consulta ao histórico médico")
 @ApiResponse(responseCode = "500", description = "Erro interno", content = @Content(schema = @Schema(implementation = ErroResponse.class)))

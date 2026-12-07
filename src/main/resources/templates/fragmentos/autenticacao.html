@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head><title>HospManager</title></head>
+<body>
+    <div th:fragment="marca" class="auth-marca">
+        <div class="logotipo"><span class="simbolo" aria-hidden="true">+</span><span>Hosp<span>Manager</span></span></div>
+        <p>Gestão hospitalar</p>
+    </div>
+
+    <th:block th:fragment="csrf">
+        <meta name="_csrf" th:content="${_csrf.token}">
+        <meta name="_csrf_header" th:content="${_csrf.headerName}">
+    </th:block>
+
+    <div th:fragment="usuario" th:if="${usuarioAtual != null}" class="border-t border-slate-800 bg-slate-950 px-4 py-3 text-slate-300">
+        <p class="break-words text-sm font-semibold text-white" th:text="${usuarioAtual.nome}"></p>
+        <p class="text-xs text-slate-400" th:text="${usuarioAtual.perfil.rotulo}"></p>
+        <div class="mt-2 flex flex-wrap items-center gap-3 text-xs font-semibold">
+            <a th:if="${usuarioAtual.perfil.name() == 'ADMINISTRACAO'}" th:href="@{/administracao/acessos}"
+               class="text-blue-300 hover:text-white">Gerenciar acessos</a>
+            <form th:action="@{/logout}" method="post">
+                <button class="text-slate-300 underline underline-offset-2 hover:text-white">Sair</button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

@@ -37,45 +37,13 @@ function closeModal(id) {
     document.getElementById(id).classList.add("hidden");
 }
 
-// Comunicação com a API
-
-async function requisicao(url, metodo = "GET", dados = null) {
-    const opcoes = {
-        method: metodo,
-        headers: {
-            "Content-Type": "application/json",
-            "Accept": "application/json"
-        }
-    };
-
-    if (dados !== null) {
-        opcoes.body = JSON.stringify(dados);
-    }
-
-    const resposta = await fetch(url, opcoes);
-    const resultado = await resposta.json().catch(() => null);
-
-    if (!resposta.ok) {
-        throw new Error(
-            resultado?.mensagem ||
-            "Erro na operação: " + resposta.status
-        );
-    }
-
-    if (resultado === null && resposta.status !== 204) {
-        throw new Error("Resposta inválida da API.");
-    }
-
-    return resultado;
-}
-
 // Carregamento dos quartos
 
 async function carregarQuartos() {
     try {
         [quartos, internacoes] = await Promise.all([
-            requisicao("/quartos"),
-            requisicao("/internacoes?status=ATIVA")
+            api("/quartos"),
+            api("/internacoes?status=ATIVA")
         ]);
 
         quartos.sort((a, b) =>
@@ -447,7 +415,7 @@ async function salvarQuarto(evento) {
 
     try {
         if (quartoSelecionado) {
-            await requisicao(
+            await api(
                 "/quartos/" + encodeURIComponent(quartoSelecionado),
                 "PUT",
                 dados
@@ -456,7 +424,7 @@ async function salvarQuarto(evento) {
             alert("Quarto atualizado com sucesso!");
 
         } else {
-            await requisicao("/quartos", "POST", dados);
+            await api("/quartos", "POST", dados);
 
             alert("Quarto cadastrado com sucesso!");
         }
@@ -487,7 +455,7 @@ async function excluirQuarto(quarto, botao) {
     botao.disabled = true;
 
     try {
-        await requisicao(
+        await api(
             "/quartos/" + encodeURIComponent(quarto.id),
             "DELETE"
         );

@@ -15,8 +15,7 @@ let selecionado = null; // profissional cujos horários estão sendo editados
 
 async function carregar() {
     try {
-        const pagina = await api('/profissionais?size=200&sort=nome');
-        profissionais = pagina.content;
+        profissionais = await listarTodos('/profissionais?size=200&sort=nome');
         mostrarErro('erroLista', '');
     } catch (erro) {
         mostrarErro('erroLista', erro.message);

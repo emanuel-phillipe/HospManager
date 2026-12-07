@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Criar conta · HospManager</title>
+    <link rel="stylesheet" th:href="@{/css/autenticacao.css}">
+</head>
+<body class="auth-layout">
+    <aside th:replace="~{fragmentos/autenticacao :: marca}"></aside>
+    <main class="auth-conteudo">
+        <section class="auth-cartao" aria-labelledby="titulo">
+            <h1 id="titulo">Criar conta</h1>
+            <p class="texto-secundario">Selecione o perfil indicado no seu convite.</p>
+            <ul class="perfis">
+                <li th:each="perfil : ${perfis}">
+                    <a th:href="@{/cadastro/{rota}(rota=${perfil.rota})}" th:text="${perfil.rotulo}"></a>
+                </li>
+            </ul>
+            <p class="nota texto-secundario">Já tem conta? <a th:href="@{/login}">Entrar</a></p>
+        </section>
+    </main>
+</body>
+</html>
