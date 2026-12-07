@@ -29,7 +29,7 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 
-@io.swagger.v3.oas.annotations.security.SecurityRequirement(name = "basicAuth")
+@io.swagger.v3.oas.annotations.security.SecurityRequirement(name = "sessao")
 @RestController
 @RequestMapping("/profissionais")
 @Tag(name = "Profissionais", description = "Cadastro de profissionais de saúde e consulta aos procedimentos de cirurgiões")

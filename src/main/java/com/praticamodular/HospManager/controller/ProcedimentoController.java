@@ -5,7 +5,7 @@ import org.springframework.http.HttpStatus;
 import jakarta.validation.Valid;
 import com.praticamodular.HospManager.dto.*;
 import com.praticamodular.HospManager.service.ModalidadeAtendimentoService;
-@io.swagger.v3.oas.annotations.security.SecurityRequirement(name = "basicAuth")
+@io.swagger.v3.oas.annotations.security.SecurityRequirement(name = "sessao")
 @RestController
 @RequestMapping("/procedimentos")
 public class ProcedimentoController {

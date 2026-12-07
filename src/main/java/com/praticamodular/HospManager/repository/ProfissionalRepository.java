@@ -11,6 +11,8 @@ import com.praticamodular.HospManager.model.enums.Especialidade;
 public interface ProfissionalRepository
         extends MongoRepository<ProfissionalSaude, String> {
 
+    long countByAtivoTrue();
+
     Page<ProfissionalSaude> findByAtivoTrue(
         Pageable pageable
     );

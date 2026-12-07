@@ -100,3 +100,29 @@ A interface também possui páginas para acompanhar a fila de emergências (`/em
 Os filtros reutilizáveis de consultas estão em `util/ConsultaFiltros.java`, com `Predicate` para paciente, profissional, situação e data e `Comparator` para ordenar pelas consultas mais recentes. Os testes unitários correspondentes estão em `ConsultaFiltrosTest` e `FilaEmergenciaTest`.
 
 Para executar os testes, utilize Java 25 e rode `mvnw.cmd test` no Windows.
+
+## Indicadores do dashboard
+
+A tela inicial consulta `GET /api/dashboard`. Os parâmetros opcionais `inicio` e `fim` usam o formato `AAAA-MM-DD`. Os limites são inclusivos e podem ser usados separadamente. As contagens por modalidade e profissional consideram consultas, emergências e procedimentos cirúrgicos concluídos, pela data registrada no atendimento. Pacientes e profissionais ativos, internações ativas e ocupação de quartos e leitos são indicadores da situação atual. Um quarto com algum leito livre conta como disponível.
+
+Para executar também os testes de integração, inicie um MongoDB local na porta 27017 e use o comando abaixo. O teste cria uma base temporária exclusiva e a remove ao terminar. Para outra porta local, use também `-Dhospmanager.mongo.porta=PORTA`.
+
+```powershell
+.\mvnw.cmd test '-Dhospmanager.mongo.integracao=true' '-Dspring.mongodb.uri=mongodb://127.0.0.1:27017/hospmanager_teste_contexto'
+```
+
+## Login e cadastro
+
+O HospManager usa login por e-mail e senha. Ao abrir uma página interna sem sessão, a aplicação encaminha para `/login` e retorna à página solicitada após o login. Os perfis são Administração, Recepção e Profissional de saúde. Somente a Administração pode emitir convites em **Gerenciar acessos**.
+
+Para criar a primeira conta administrativa, configure `HOSPMANAGER_ADMIN_EMAIL` com o e-mail da pessoa responsável e `HOSPMANAGER_ADMIN_CONVITE` com um código secreto aleatório de 32 a 128 caracteres antes de iniciar a aplicação. No PowerShell, é possível gerar o código com o comando abaixo.
+
+```powershell
+$env:HOSPMANAGER_ADMIN_EMAIL = 'administracao@seu-hospital.example'
+$env:HOSPMANAGER_ADMIN_CONVITE = [Convert]::ToHexString([System.Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+# Substitua o e-mail acima e inicie a aplicação nesta sessão do PowerShell.
+```
+
+Abra `/cadastro/administracao` com o e-mail e o código configurados, conclua o cadastro e entre com a senha criada. Remova as variáveis do ambiente de execução após ativar a conta. Para as demais contas, gere um convite em **Gerenciar acessos** e compartilhe o código e a página de cadastro exibidos com a pessoa convidada. Cada convite vale por 48 horas, pode ser usado uma vez e está vinculado ao e-mail e ao perfil escolhidos.
+
+As chamadas da API usam o cookie de sessão e as operações de escrita exigem um token CSRF. O comando de integração com MongoDB local acima também verifica cadastro, login, permissões de convite e saída.

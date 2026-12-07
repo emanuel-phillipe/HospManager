@@ -88,73 +88,12 @@ function closeModal(id) {
     campo(id).classList.add("hidden");
 }
 
-// Comunicação com a API
-
-async function requisicao(url, metodo = "GET", dados = null) {
-    const opcoes = {
-        method: metodo,
-        headers: {
-            "Content-Type": "application/json",
-            "Accept": "application/json"
-        }
-    };
-
-    if (dados !== null) {
-        opcoes.body = JSON.stringify(dados);
-    }
-
-    const resposta = await fetch(url, opcoes);
-    const resultado = await resposta.json().catch(() => null);
-
-    if (!resposta.ok) {
-        throw new Error(
-            resultado?.mensagem ||
-            "Erro na operação: " + resposta.status
-        );
-    }
-
-    if (resultado === null && resposta.status !== 204) {
-        throw new Error("Resposta inválida da API.");
-    }
-
-    return resultado;
-}
-
-// Carregar todos os pacientes ativos
-
-async function listarPacientes() {
-    const primeiraPagina = await requisicao(
-        "/pacientes?page=0&size=100&sort=nome,asc"
-    );
-
-    if (Array.isArray(primeiraPagina)) {
-        return primeiraPagina;
-    }
-
-    const registros = [...(primeiraPagina.content || [])];
-
-    const totalPaginas =
-        primeiraPagina.totalPages ??
-        primeiraPagina.page?.totalPages ??
-        1;
-
-    for (let pagina = 1; pagina < totalPaginas; pagina++) {
-        const resultado = await requisicao(
-            "/pacientes?page=" + pagina + "&size=100&sort=nome,asc"
-        );
-
-        registros.push(...(resultado.content || []));
-    }
-
-    return registros;
-}
-
 async function carregarPacientes() {
     try {
         [pacientes, internacoes, quartos] = await Promise.all([
-            listarPacientes(),
-            requisicao("/internacoes?status=ATIVA"),
-            requisicao("/quartos")
+            listarTodos("/pacientes?size=100&sort=nome,asc"),
+            api("/internacoes?status=ATIVA"),
+            api("/quartos")
         ]);
 
         campo("totalPacientes").textContent =
@@ -480,7 +419,7 @@ function novoPaciente() {
 
 async function editarPaciente(id) {
     try {
-        const paciente = await requisicao(
+        const paciente = await api(
             "/pacientes/" + encodeURIComponent(id)
         );
 
@@ -558,7 +497,7 @@ async function salvarPaciente(evento) {
 
     try {
         if (pacienteSelecionado) {
-            await requisicao(
+            await api(
                 "/pacientes/" + encodeURIComponent(pacienteSelecionado),
                 "PUT",
                 dados
@@ -567,7 +506,7 @@ async function salvarPaciente(evento) {
             alert("Paciente atualizado com sucesso!");
 
         } else {
-            await requisicao(
+            await api(
                 "/pacientes",
                 "POST",
                 dados
@@ -604,7 +543,7 @@ async function desativarPaciente(paciente, botao) {
     botao.disabled = true;
 
     try {
-        await requisicao(
+        await api(
             "/pacientes/" + encodeURIComponent(paciente.id),
             "DELETE"
         );

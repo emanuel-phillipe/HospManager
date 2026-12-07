@@ -21,14 +21,12 @@ let concluindo = null; // id da consulta aberta no modal de conclusão
 
 async function carregar() {
     try {
-        const [paginaConsultas, paginaPacientes, paginaMedicos] = await Promise.all([
-            api('/consultas?size=200&sort=data,desc&sort=horario,desc'),
-            api('/pacientes?size=200&sort=nome'),
-            api('/profissionais?size=200&sort=nome')
+        [consultas, pacientes, medicos] = await Promise.all([
+            listarTodos('/consultas?size=200&sort=data,desc&sort=horario,desc'),
+            listarTodos('/pacientes?size=200&sort=nome'),
+            listarTodos('/profissionais?size=200&sort=nome')
         ]);
-        consultas = paginaConsultas.content;
-        pacientes = paginaPacientes.content;
-        medicos = paginaMedicos.content;
+        mostrarErro('erroLista', '');
         desenharOpcoes();
     } catch (erro) {
         mostrarErro('erroLista', erro.message);

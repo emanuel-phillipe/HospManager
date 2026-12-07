@@ -7,12 +7,14 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.ErrorResponse;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
@@ -35,7 +37,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(RegraNegocioException.class)
     public ResponseEntity<ErroResponse> regra(RegraNegocioException erro, HttpServletRequest request) {
-        return resposta(HttpStatus.UNPROCESSABLE_ENTITY, erro.getMessage(), request, null);
+        return resposta(HttpStatus.UNPROCESSABLE_CONTENT, erro.getMessage(), request, null);
     }
 
     @ExceptionHandler(DuplicateKeyException.class)
@@ -60,6 +62,12 @@ public class GlobalExceptionHandler {
         return resposta(HttpStatus.BAD_REQUEST, "Parâmetro inválido: " + erro.getName(), request, null);
     }
 
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public ResponseEntity<ErroResponse> parametroObrigatorio(MissingServletRequestParameterException erro,
+            HttpServletRequest request) {
+        return resposta(HttpStatus.BAD_REQUEST, "Parâmetro obrigatório: " + erro.getParameterName(), request, null);
+    }
+
     @ExceptionHandler(AuthenticationException.class)
     public ResponseEntity<ErroResponse> autenticacao(AuthenticationException erro, HttpServletRequest request) {
         return resposta(HttpStatus.UNAUTHORIZED, "Autenticação necessária", request, null);
@@ -73,8 +81,8 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErroResponse> inesperado(Exception erro, HttpServletRequest request) {
         if (erro instanceof ErrorResponse erroHttp) {
-            HttpStatus status = HttpStatus.valueOf(erroHttp.getStatusCode().value());
-            return resposta(status, "Não foi possível processar a requisição", request, null);
+            return ResponseEntity.status(erroHttp.getStatusCode()).headers(erroHttp.getHeaders())
+                    .body(corpo(erroHttp.getStatusCode(), "Não foi possível processar a requisição", request, null));
         }
         log.error("Erro inesperado ao processar a requisição", erro);
         return resposta(HttpStatus.INTERNAL_SERVER_ERROR, "Erro interno do servidor", request, null);
@@ -82,6 +90,11 @@ public class GlobalExceptionHandler {
 
     private ResponseEntity<ErroResponse> resposta(HttpStatus status, String mensagem,
             HttpServletRequest request, List<DetalheErro> detalhes) {
+        return ResponseEntity.status(status).body(corpo(status, mensagem, request, detalhes));
+    }
+
+    private ErroResponse corpo(HttpStatusCode status, String mensagem, HttpServletRequest request,
+            List<DetalheErro> detalhes) {
         String titulo = switch (status.value()) {
             case 400 -> "Requisição inválida";
             case 401 -> "Não autenticado";
@@ -92,7 +105,6 @@ public class GlobalExceptionHandler {
             case 500 -> "Erro interno do servidor";
             default -> "Erro na requisição";
         };
-        return ResponseEntity.status(status).body(new ErroResponse(OffsetDateTime.now(),
-                status.value(), titulo, mensagem, request.getRequestURI(), detalhes));
+        return new ErroResponse(OffsetDateTime.now(), status.value(), titulo, mensagem, request.getRequestURI(), detalhes);
     }
 }
