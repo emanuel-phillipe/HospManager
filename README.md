@@ -1,12 +1,8 @@
-# HospManager - Sistema de Gerenciamento Hospitalar
+# HospManager
 
-> **Trabalho Prático - Programação Modular**  
-> **Pontifícia Universidade Católica de Minas Gerais (PUC Minas)**  
-> **Bacharelado em Engenharia de Software**
+> Trabalho Prático de Programação Modular · Engenharia de Software · PUC Minas
 
----
-
-## Integrantes da Equipe
+## Integrantes da equipe
 
 - Emanuel Phillipe Ribeiro Ferreira Carvalho
 - Gabriel Mota Valério
@@ -14,115 +10,184 @@
 - Luiz Rithiely Barbosa Silva
 - Maria Fernanda Melo e Reis
 
----
+## Sobre o projeto
 
-## Sobre o Projeto
+O HospManager é uma aplicação web para gestão hospitalar. Reúne cadastro de pacientes e profissionais, agenda de consultas, fila de emergências, procedimentos cirúrgicos, internações, ocupação de leitos e prontuário por paciente.
 
-O **HospManager** é uma solução completa desenvolvida para suprir as demandas administrativas e clínicas de um hospital de médio porte, substituindo controles manuais por um fluxo informatizado e integrado. 
+## Como executar
 
-O sistema centraliza e padroniza as operações diárias de gestão de saúde, com foco em:
-- Redução de erros operacionais em agendamentos e ocupações;
-- Controle rigoroso de regras de negócio, tais como prevenção de conflitos de horários em consultas médicas e garantia de capacidade máxima de leitos por quarto hospitalar;
-- Centralização de prontuários médicos e históricos de atendimento, unificando consultas ambulatoriais, internações e evoluções clínicas por paciente.
+Para executar o projeto, tenha Git, JDK 25 e uma instância MongoDB acessível, local ou no Atlas. O projeto inclui o Maven Wrapper, que baixa o Maven 3.9.16 quando necessário. Confira o JDK com `java -version`.
 
-A arquitetura e o modelo conceitual do sistema foram projetados a partir de Modelagem Orientada a Objetos (POO), apoiada por diagramas de classes UML e cartões CRC (*Classe – Responsabilidade – Colaboração*).
+### Configurar o MongoDB
 
----
-
-## Stack de Tecnologias Utilizada (Att. 06/09)
-
-Até a presente etapa do projeto, a stack tecnológica compreende:
-
-| Camada / Finalidade | Tecnologia | Descrição |
-| :--- | :--- | :--- |
-| **Framework Backend** | **Spring Boot 4.1.1** | Ecossistema corporativo com arquitetura em camadas (Controller, Service, Repository, Model). |
-| **Template Engine** | **Thymeleaf** | Mecanismo de renderização de páginas HTML integrado ao ecossistema Spring. |
-| **Módulos Spring** | **Spring Web MVC & Spring Security** | Tratamento de requisições web, roteamento e base de autenticação e autorização. |
-| **Frontend & Estilização** | **HTML5 Semântico & Tailwind CSS** | Interface moderna, responsiva, padronizada e limpa baseada em design system utilitário via CDN. |
-
----
-
-## 🖥️ Telas do Sistema (Screenshots)
-
-### 1. Visão Geral (Dashboard)
-Painel com indicadores operacionais em tempo real (pacientes ativos, consultas do dia, taxa de ocupação dos leitos), próximos agendamentos e médicos de plantão.
-
-![Dashboard](screenshots/dashboard.png)
-
----
-
-### 2. Gerenciamento de Pacientes
-Tabela com dados pessoais, CPFs, idades calculadas, endereços formatados e status clínico atual, além de modal completo para cadastro de novos pacientes.
-
-![Pacientes](screenshots/pacientes.png)
-
----
-
-### 3. Profissionais de Saúde & Disponibilidade
-Listagem do corpo clínico por especialidade, exibição de registros (CRM/COREN), horários de disponibilidade semanais e modais para configuração de escalas e novos cadastros.
-
-![Profissionais](screenshots/profissionais.png)
-
----
-
-### 4. Agendamento & Controle de Consultas
-Grade de consultas com filtros de status (Agendadas, Em Atendimento, Concluídas, Canceladas), modal de agendamento com validação de conflitos e modal para conclusão médica com prescrição.
-
-![Consultas](screenshots/consultas.png)
-
----
-
-### 5. Controle de Internações Hospitalares
-Gestão de internações ativas e histórico de altas, associação com médicos e quartos, e fluxo para registrar data efetiva de alta com liberação automática de leitos.
-
-![Internações](screenshots/internacoes.png)
-
----
-
-### 6. Gerenciamento de Quartos & Leitos
-Mapa visual de leitos por andar (Enfermaria Geral, Apartamentos e UTI), cálculo de porcentagem de ocupação, indicação de vagas livres e modal para criação de novos quartos.
-
-![Quartos](screenshots/quartos.png)
-
----
-
-### 7. Prontuário & Histórico Médico
-Prontuário unificado do paciente contendo seletor de pacientes, perfil completo e abas navegáveis: Linha do Tempo de Atendimentos (`RegistroAtendimento`), Consultas Realizadas e Histórico de Internações.
-
-![Prontuário e Histórico](screenshots/historico_medico.png)
-
----
-
-## Parte 3 - Buscas, histórico e fluxo de emergências
-
-A interface também possui páginas para acompanhar a fila de emergências (`/emergencias.html`) e gerenciar procedimentos cirúrgicos (`/procedimentos.html`). As páginas utilizam as APIs já existentes (`/emergencias` e `/procedimentos`), preservando as validações de agenda dos serviços.
-
-Os filtros reutilizáveis de consultas estão em `util/ConsultaFiltros.java`, com `Predicate` para paciente, profissional, situação e data e `Comparator` para ordenar pelas consultas mais recentes. Os testes unitários correspondentes estão em `ConsultaFiltrosTest` e `FilaEmergenciaTest`.
-
-Para executar os testes, utilize Java 25 e rode `mvnw.cmd test` no Windows.
-
-## Indicadores do dashboard
-
-A tela inicial consulta `GET /api/dashboard`. Os parâmetros opcionais `inicio` e `fim` usam o formato `AAAA-MM-DD`. Os limites são inclusivos e podem ser usados separadamente. As contagens por modalidade e profissional consideram consultas, emergências e procedimentos cirúrgicos concluídos, pela data registrada no atendimento. Pacientes e profissionais ativos, internações ativas e ocupação de quartos e leitos são indicadores da situação atual. Um quarto com algum leito livre conta como disponível.
-
-Para executar também os testes de integração, inicie um MongoDB local na porta 27017 e use o comando abaixo. O teste cria uma base temporária exclusiva e a remove ao terminar. Para outra porta local, use também `-Dhospmanager.mongo.porta=PORTA`.
+Na raiz do repositório, copie `src/main/resources/application.properties.example` para `src/main/resources/application.properties`. No PowerShell, use o comando abaixo.
 
 ```powershell
-.\mvnw.cmd test '-Dhospmanager.mongo.integracao=true' '-Dspring.mongodb.uri=mongodb://127.0.0.1:27017/hospmanager_teste_contexto'
+Copy-Item src/main/resources/application.properties.example src/main/resources/application.properties
 ```
 
-## Login e cadastro
+Para um MongoDB local sem autenticação na porta `27017`, adicione as propriedades abaixo ao arquivo.
 
-O HospManager usa login por e-mail e senha. Ao abrir uma página interna sem sessão, a aplicação encaminha para `/login` e retorna à página solicitada após o login. Os perfis são Administração, Recepção e Profissional de saúde. Somente a Administração pode emitir convites em **Gerenciar acessos**.
+```properties
+spring.mongodb.uri=mongodb://127.0.0.1:27017/hospmanager
+spring.mongodb.database=hospmanager
+```
 
-Para criar a primeira conta administrativa, configure `HOSPMANAGER_ADMIN_EMAIL` com o e-mail da pessoa responsável e `HOSPMANAGER_ADMIN_CONVITE` com um código secreto aleatório de 32 a 128 caracteres antes de iniciar a aplicação. No PowerShell, é possível gerar o código com o comando abaixo.
+Para o Atlas, use a URI `mongodb+srv://` fornecida pelo cluster, um usuário de banco com acesso à base escolhida e uma origem permitida na lista de acesso à rede. Informe o mesmo nome de base na URI e em `spring.mongodb.database`. As propriedades também podem ser passadas pelas variáveis `SPRING_MONGODB_URI` e `SPRING_MONGODB_DATABASE`. Mantenha credenciais no ambiente ou no arquivo local, que é ignorado pelo Git.
+
+Ao remover uma configuração local ou trocar de branch, inclua `clean` no próximo comando Maven para descartar cópias antigas da configuração em `target`.
+
+### Preparar o primeiro acesso
+
+Em uma base nova, defina o e-mail da primeira conta administrativa e um código de convite secreto de 32 a 128 caracteres antes de iniciar a aplicação. No PowerShell 7, use os comandos abaixo.
 
 ```powershell
 $env:HOSPMANAGER_ADMIN_EMAIL = 'administracao@seu-hospital.example'
 $env:HOSPMANAGER_ADMIN_CONVITE = [Convert]::ToHexString([System.Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
-# Substitua o e-mail acima e inicie a aplicação nesta sessão do PowerShell.
 ```
 
-Abra `/cadastro/administracao` com o e-mail e o código configurados, conclua o cadastro e entre com a senha criada. Remova as variáveis do ambiente de execução após ativar a conta. Para as demais contas, gere um convite em **Gerenciar acessos** e compartilhe o código e a página de cadastro exibidos com a pessoa convidada. Cada convite vale por 48 horas, pode ser usado uma vez e está vinculado ao e-mail e ao perfil escolhidos.
+Substitua o e-mail de exemplo e consulte `$env:HOSPMANAGER_ADMIN_CONVITE` no mesmo terminal para obter o código do cadastro. Essas variáveis são necessárias para emitir o primeiro convite. Depois que a conta estiver ativa, remova-as do ambiente usado nos próximos inícios da aplicação.
 
-As chamadas da API usam o cookie de sessão e as operações de escrita exigem um token CSRF. O comando de integração com MongoDB local acima também verifica cadastro, login, permissões de convite e saída.
+### Iniciar a aplicação
+
+Use o terminal em que configurou as variáveis de ambiente.
+
+| Sistema | Desenvolvimento | Empacotar |
+| --- | --- | --- |
+| Windows (PowerShell) | `.\mvnw.cmd spring-boot:run` | `.\mvnw.cmd clean package` |
+| Linux ou macOS | `./mvnw spring-boot:run` | `./mvnw clean package` |
+
+Abra [o HospManager em localhost](http://localhost:8080). Para usar outra porta HTTP, defina `SERVER_PORT`. O pacote também pode ser iniciado com `java -jar target/HospManager-0.0.1-SNAPSHOT.jar`, mantendo a configuração de conexão disponível.
+
+No primeiro acesso, abra [o cadastro de Administração](http://localhost:8080/cadastro/administracao), informe o e-mail e o código configurados e crie uma senha. Em seguida, faça login. Em **Gerenciar acessos**, a Administração pode gerar convites vinculados ao e-mail e ao perfil de cada pessoa. Os convites valem 48 horas e podem ser usados uma vez.
+
+## Páginas da aplicação
+
+| Página | Rota | O que permite fazer |
+| --- | --- | --- |
+| Login | `/login` ou `/login/{perfil}` | Entrar com e-mail e senha. O menu mostra o nome e o perfil da conta autenticada e oferece a opção **Sair**. |
+| Cadastro | `/cadastro` ou `/cadastro/{perfil}` | Escolher o perfil e ativar a conta com o convite recebido. |
+| Gerenciar acessos | `/administracao/acessos` | Emitir convites. Uso exclusivo da Administração. |
+| Visão geral | `/` ou `/index.html` | Consultar atendimentos concluídos por período, modalidade e profissional, além dos totais atuais de pacientes, profissionais, internações, quartos e leitos. |
+| Pacientes | `/pacientes.html` | Cadastrar, buscar, editar e inativar pacientes e abrir seus prontuários. |
+| Profissionais de saúde | `/profissionais.html` | Consultar e cadastrar profissionais e configurar suas disponibilidades. |
+| Consultas | `/consultas.html` | Agendar, filtrar, confirmar, iniciar ou concluir consultas, além de cancelar e registrar não comparecimento. |
+| Internações | `/internacoes.html` | Admitir pacientes, acompanhar internações e registrar altas que liberam os leitos. |
+| Quartos e leitos | `/quartos.html` | Gerenciar quartos e consultar capacidade, ocupação e vagas. |
+| Prontuário e histórico | `/historico-medico.html` | Selecionar o paciente e consultar registros, consultas, internações, emergências e procedimentos. Links de outras telas já selecionam o paciente pelo parâmetro `pacienteId`. |
+| Emergências | `/emergencias.html` | Registrar chegadas, acompanhar a fila por prioridade, chamar o próximo paciente e concluir atendimentos. |
+| Procedimentos | `/procedimentos.html` | Agendar procedimentos cirúrgicos e acompanhar seu início, cancelamento e conclusão. |
+
+O parâmetro `{perfil}` aceita `administracao` (Administração), `recepcao` (Recepção) e `profissional` (Profissional de saúde). Ao tentar abrir uma tela interna sem sessão, o usuário vai para `/login` e retorna à página solicitada após entrar.
+
+### Capturas das interfaces
+
+<details>
+<summary>Login, cadastro e gerenciamento de acessos</summary>
+
+![Login](screenshots/login.png)
+
+![Escolha do perfil para cadastro](screenshots/cadastro_perfis.png)
+
+![Cadastro por convite](screenshots/cadastro.png)
+
+![Gerenciamento de acessos](screenshots/acessos.png)
+
+</details>
+
+<details>
+<summary>Pacientes, profissionais e consultas</summary>
+
+![Pacientes](screenshots/pacientes.png)
+
+![Profissionais de saúde](screenshots/profissionais.png)
+
+![Consultas](screenshots/consultas.png)
+
+</details>
+
+<details>
+<summary>Internações, quartos e prontuário</summary>
+
+![Internações](screenshots/internacoes.png)
+
+![Quartos e leitos](screenshots/quartos.png)
+
+</details>
+
+## Backend e API
+
+A mesma aplicação Spring Boot renderiza as páginas com Thymeleaf e serve a API JSON. Em `src/main/java/com/praticamodular/HospManager`, os controllers recebem requisições, os services aplicam as regras de negócio e os repositories acessam o MongoDB. DTOs definem os contratos HTTP. Os templates ficam em `src/main/resources/templates` e os scripts em `src/main/resources/static/js`.
+
+Após fazer login, consulte a documentação interativa em [`/docs`](http://localhost:8080/docs), conforme definido no arquivo de configuração de exemplo. O contrato OpenAPI em JSON fica em [`/v3/api-docs`](http://localhost:8080/v3/api-docs).
+
+### Rotas da API
+
+| Recurso | Método e rota | Filtros e operações |
+| --- | --- | --- |
+| Indicadores | `GET /api/dashboard` | `inicio` e `fim` opcionais em `AAAA-MM-DD`, com limites inclusivos. |
+| Pacientes | `GET /pacientes`, `POST /pacientes`, `GET /pacientes/{id}`, `PUT /pacientes/{id}`, `DELETE /pacientes/{id}` | Lista os pacientes ativos e filtra por `nome`. O `DELETE` inativa o cadastro. |
+| Histórico médico | `GET /pacientes/{id}/historico` | Consulta o prontuário e os atendimentos do paciente. |
+| Profissionais | `GET /profissionais`, `POST /profissionais`, `GET /profissionais/{id}`, `PUT /profissionais/{id}`, `DELETE /profissionais/{id}` | Lista os profissionais ativos e filtra por `especialidade`. O `DELETE` inativa o cadastro. |
+| Procedimentos e encaminhamentos por profissional | `GET /profissionais/{id}/procedimentos`, `POST /profissionais/{id}/procedimentos`, `POST /profissionais/{id}/encaminhamentos` | Consulta ou associa procedimentos a um cirurgião e registra encaminhamentos de clínicos gerais. |
+| Consultas | `GET /consultas`, `POST /consultas`, `GET /consultas/{id}`, `PATCH /consultas/{id}/{acao}` | Filtros `pacienteId`, `medicoId`, `status` e `data`. Ações `confirmar`, `iniciar`, `concluir`, `cancelar` e `nao-compareceu`. |
+| Internações | `GET /internacoes`, `POST /internacoes`, `GET /internacoes/{id}`, `PUT /internacoes/{id}`, `PATCH /internacoes/{id}/alta`, `DELETE /internacoes/{id}` | Filtros `status` e `pacienteId`. O `DELETE` retorna `409` para internações existentes, preservando o histórico. |
+| Quartos | `GET /quartos`, `POST /quartos`, `GET /quartos/disponiveis`, `GET /quartos/{id}`, `PUT /quartos/{id}`, `DELETE /quartos/{id}` | Lista a ocupação atual ou apenas quartos com vagas. A exclusão exige que o quarto não tenha histórico de internação. |
+| Emergências | `GET /emergencias`, `POST /emergencias`, `GET /emergencias/{id}`, `POST /emergencias/chamar-proximo`, `PATCH /emergencias/{id}/concluir` | Registra a chegada e acompanha o andamento da fila. |
+| Procedimentos cirúrgicos | `GET /procedimentos`, `POST /procedimentos`, `GET /procedimentos/{id}`, `PATCH /procedimentos/{id}/{acao}` | Ações `iniciar`, `cancelar`, `pre-operatorio` e `concluir`. |
+
+As listas de pacientes, profissionais e consultas aceitam `page`, `size` e `sort`, com a primeira página em `page=0`. Use, por exemplo, `GET /pacientes?page=0&size=20&sort=nome,asc`.
+
+No dashboard, o período filtra consultas, emergências e procedimentos concluídos pela data registrada no atendimento. É possível enviar apenas uma das datas. Pacientes e profissionais ativos, internações ativas e ocupação de quartos e leitos refletem a situação atual. Um quarto com pelo menos um leito livre conta como disponível.
+
+### Sessão, CSRF e erros
+
+A API usa o cookie de sessão `JSESSIONID`, obtido no login. Para chamadas autenticadas de escrita, envie também o token CSRF. As telas leem as metatags `_csrf` e `_csrf_header` do HTML e enviam o token pelo cabeçalho indicado. Os formulários de conta usam `POST /login`, `POST /cadastro/{perfil}`, `POST /logout` e `POST /administracao/acessos`, também com CSRF.
+
+Em uma aba do HospManager com sessão ativa, use o console do navegador para consultar o painel.
+
+```javascript
+const resposta = await fetch('/api/dashboard?inicio=2026-10-01&fim=2026-10-31');
+const indicadores = await resposta.json();
+console.log(indicadores);
+```
+
+O formato de erro inclui `timestamp`, `status`, `erro`, `mensagem` e `path`. Quando há erros de validação de campos, inclui também `detalhes` com o campo e a mensagem.
+
+| HTTP | Significado |
+| --- | --- |
+| `400` | Corpo, campo ou parâmetro inválido |
+| `401` | Sessão ausente ou expirada em uma chamada à API |
+| `403` | Acesso negado ou token CSRF inválido ou ausente em uma chamada autenticada |
+| `404` | Recurso não encontrado |
+| `409` | Conflito, como um quarto com número já cadastrado |
+| `422` | Regra de negócio violada, como um período invertido no dashboard |
+
+## Tecnologias
+
+| Ferramenta | Uso |
+| --- | --- |
+| **Java 25** e **Maven 3.9.16** via Wrapper | Compilação, execução, testes e empacotamento. |
+| **Spring Boot 4.1.1** e **Spring MVC** | Configuração da aplicação, páginas e endpoints REST. |
+| **Spring Security 7.1.1** | Login por sessão, autorização, proteção CSRF e hash de senhas com PBKDF2. |
+| **Spring Data MongoDB** e **MongoDB** | Persistência de cadastros, atendimentos, prontuários, contas e convites. |
+| **Jakarta Bean Validation** | Validação dos campos enviados pelos formulários e pela API. |
+| **Thymeleaf 3.1.5**, **HTML**, **JavaScript**, **CSS** e **Tailwind CSS via CDN** | Renderização e estilização das telas e consumo da API. |
+| **springdoc-openapi 3.1.1** e **Swagger UI** | Contrato e documentação da API. |
+| **JUnit Jupiter**, **Mockito**, **MockMvc** e **Spring Security Test** | Testes unitários, de contexto e de integração HTTP. |
+
+## Testes
+
+Execute `.\mvnw.cmd test` no Windows ou `./mvnw test` no Linux e macOS. A suíte padrão inclui um teste que carrega o contexto Spring com a configuração ativa.
+
+Para incluir os testes de integração do dashboard e da autenticação, mantenha um MongoDB local ativo e execute o comando abaixo.
+
+```powershell
+.\mvnw.cmd test '-Dhospmanager.mongo.integracao=true' '-Dspring.mongodb.uri=mongodb://127.0.0.1:27017/hospmanager_teste_contexto' '-Dspring.mongodb.database=hospmanager_teste_contexto'
+```
+
+No Linux ou macOS, substitua `.\mvnw.cmd` por `./mvnw`. Se o MongoDB estiver em outra porta local, ajuste a URI e acrescente `-Dhospmanager.mongo.porta=PORTA`. Os testes de integração usam bases temporárias próprias e as removem ao concluir. Eles cobrem contagens e limites do dashboard, persistência, cadastro por convite, login, autorização e logout.
+
+## Modelagem
+
+[Diagrama UML](documents/HospManager_DiagramaUML.pdf) · [Cartões CRC](documents/HospManager_CartoesCRC.pdf)
